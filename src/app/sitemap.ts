@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/temp-mail`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/2fa`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/fb-uid`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/gmail-checker`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.4 },
     { url: `${base}/terms`, lastModified: now, changeFrequency: "yearly", priority: 0.4 },
   ];

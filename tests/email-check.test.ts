@@ -1,0 +1,170 @@
+import { describe, expect, it } from "vitest";
+import {
+  MAX_EMAILS,
+  buildResult,
+  filterResults,
+  invalidEmails,
+  isDisposableDomain,
+  isGmailDomain,
+  isRoleAddress,
+  parseBulkEmails,
+  parseEmail,
+  resultsToText,
+  summarize,
+  validEmails,
+} from "@/lib/email-check";
+
+describe("parseEmail", () => {
+  it("accepts normal addresses and lowercases the domain", () => {
+    expect(parseEmail("Rahim.Uddin@Gmail.COM")).toEqual({
+      email: "Rahim.Uddin@Gmail.COM",
+      local: "Rahim.Uddin",
+      domain: "gmail.com",
+    });
+    expect(parseEmail("info+bd@shop.com.bd")?.domain).toBe("shop.com.bd");
+  });
+
+  it("rejects bad formats", () => {
+    for (const bad of [
+      "",
+      "no-at-sign",
+      "two@@gmail.com",
+      "@gmail.com",
+      "user@",
+      "user@gmail",
+      "user@.gmail.com",
+      "user@gmail..com",
+      ".user@gmail.com",
+      "user.@gmail.com",
+      "us..er@gmail.com",
+      "user name@gmail.com",
+      "user@gmail.c",
+      "user@-gmail.com",
+      "user@gmail-.com",
+      `${"a".repeat(65)}@gmail.com`,
+    ]) {
+      expect(parseEmail(bad), bad).toBeNull();
+    }
+  });
+});
+
+describe("domain helpers", () => {
+  it("detects Gmail and Googlemail", () => {
+    expect(isGmailDomain("gmail.com")).toBe(true);
+    expect(isGmailDomain("googlemail.com")).toBe(true);
+    expect(isGmailDomain("gmail.com.evil.com")).toBe(false);
+    expect(isGmailDomain("hotmail.com")).toBe(false);
+  });
+
+  it("detects disposable domains", () => {
+    expect(isDisposableDomain("mailinator.com")).toBe(true);
+    expect(isDisposableDomain("yopmail.com")).toBe(true);
+    expect(isDisposableDomain("gmail.com")).toBe(false);
+  });
+
+  it("detects role addresses, ignoring +tags and case", () => {
+    expect(isRoleAddress("admin")).toBe(true);
+    expect(isRoleAddress("Support+BD")).toBe(true);
+    expect(isRoleAddress("no-reply")).toBe(true);
+    expect(isRoleAddress("rahim")).toBe(false);
+  });
+});
+
+describe("parseBulkEmails", () => {
+  it("splits lines/commas, dedupes case-insensitively", () => {
+    const { emails, duplicates, truncated } = parseBulkEmails(
+      "a@gmail.com\nB@x.com, a@Gmail.com; c@y.com\n\n",
+    );
+    expect(emails).toEqual(["a@gmail.com", "B@x.com", "c@y.com"]);
+    expect(duplicates).toBe(1);
+    expect(truncated).toBe(false);
+  });
+
+  it("caps at MAX_EMAILS (300)", () => {
+    const input = Array.from({ length: 350 }, (_, i) => `user${i}@gmail.com`).join("\n");
+    const { emails, truncated } = parseBulkEmails(input);
+    expect(MAX_EMAILS).toBe(300);
+    expect(emails).toHaveLength(300);
+    expect(truncated).toBe(true);
+  });
+});
+
+describe("buildResult", () => {
+  it("ok when format valid and MX exists", () => {
+    const r = buildResult("rahim@gmail.com", ["gmail-smtp-in.l.google.com"]);
+    expect(r.status).toBe("ok");
+    expect(r.isGmail).toBe(true);
+    expect(r.mxHosts).toEqual(["gmail-smtp-in.l.google.com"]);
+  });
+
+  it("invalid_format wins regardless of MX", () => {
+    expect(buildResult("bad@", ["mx.example.com"]).status).toBe("invalid_format");
+  });
+
+  it("no_mx for empty MX and for null MX", () => {
+    expect(buildResult("a@nope.example.com", []).status).toBe("no_mx");
+    expect(buildResult("a@nope.example.com", ["."]).status).toBe("no_mx");
+  });
+
+  it("disposable when MX exists on a throwaway domain", () => {
+    const r = buildResult("x@mailinator.com", ["mail.mailinator.com"]);
+    expect(r.status).toBe("disposable");
+    expect(r.isDisposable).toBe(true);
+  });
+
+  it("mx_unknown when DNS check failed (null)", () => {
+    expect(buildResult("a@gmail.com", null).status).toBe("mx_unknown");
+  });
+
+  it("flags role addresses", () => {
+    expect(buildResult("support@shop.com", ["mx.shop.com"]).isRole).toBe(true);
+  });
+});
+
+describe("summary and lists", () => {
+  const results = [
+    buildResult("a@gmail.com", ["mx.google.com"]),
+    buildResult("info@shop.com", ["mx.shop.com"]),
+    buildResult("x@mailinator.com", ["mx.mailinator.com"]),
+    buildResult("bad@", null),
+    buildResult("a@nope.example.com", []),
+    buildResult("b@unknown.example.com", null),
+  ];
+
+  it("summarizes counts", () => {
+    expect(summarize(results)).toEqual({
+      total: 6,
+      ok: 2,
+      invalidFormat: 1,
+      noMx: 1,
+      disposable: 1,
+      mxUnknown: 1,
+      gmail: 1,
+      role: 1,
+    });
+  });
+
+  it("valid list includes disposable, invalid list is format+no_mx", () => {
+    expect(validEmails(results)).toEqual([
+      "a@gmail.com",
+      "info@shop.com",
+      "x@mailinator.com",
+    ]);
+    expect(invalidEmails(results)).toEqual(["bad@", "a@nope.example.com"]);
+  });
+
+  it("text report is honest about Gmail status", () => {
+    const text = resultsToText(results);
+    expect(text).toContain("a@gmail.com\tOK (format + MX)\tGmail");
+    expect(text).toContain("NOT checked");
+    expect(text).not.toMatch(/	(DISABLED|VERIFY)/i);
+  });
+
+  it("search filter matches email substring case-insensitively", () => {
+    expect(filterResults(results, "GMAIL").map((r) => r.email)).toEqual([
+      "a@gmail.com",
+    ]);
+    expect(filterResults(results, "  ")).toHaveLength(6);
+    expect(filterResults(results, "zzz")).toHaveLength(0);
+  });
+});

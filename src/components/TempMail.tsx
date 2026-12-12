@@ -330,6 +330,11 @@ export default function TempMail() {
 
       <footer className="mt-10 border-t pt-5 text-center" style={{ borderColor: "var(--xm-border)" }}>
         <nav className="mb-2 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm font-semibold" aria-label="Footer">
+          <Link href="/">Outlook Code</Link>
+          <Link href="/gmail-checker">Gmail Checker</Link>
+          <Link href="/temp-mail">Temp Mail</Link>
+          <Link href="/2fa">2FA Generator</Link>
+          <Link href="/fb-uid">FB UID</Link>
           <Link href="/privacy">{s.privacy}</Link>
           <Link href="/terms">{s.terms}</Link>
         </nav>

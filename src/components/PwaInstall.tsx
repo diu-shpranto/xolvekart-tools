@@ -85,8 +85,12 @@ export default function PwaInstall() {
   return (
     <div
       // Mobile bottom offset clears the ~56px bottom nav + safe area.
-      className="fixed right-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 flex max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-full border py-1.5 pr-1.5 pl-3.5 shadow-lg md:right-6 md:bottom-6"
+      className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 mx-auto flex w-fit max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-full border py-1.5 pr-1.5 pl-3.5 shadow-lg md:inset-x-auto md:right-6 md:bottom-6 md:mx-0"
       style={{
+        // Inline: globals.css `body > *` (unlayered) would otherwise
+        // override Tailwind's layered .fixed/.z-50 for this body child.
+        position: "fixed",
+        zIndex: 50,
         background: "var(--xm-card)",
         borderColor: "var(--xm-border)",
         color: "var(--xm-ink)",
@@ -94,7 +98,7 @@ export default function PwaInstall() {
       role="complementary"
       aria-label={bn ? "অ্যাপ ইনস্টল করুন" : "Install app"}
     >
-      <span className="text-[13px] leading-tight font-semibold whitespace-nowrap">
+      <span className="min-w-0 text-[13px] leading-tight font-semibold">
         {deferred
           ? bn
             ? "XolveMail অ্যাপ ইনস্টল করুন"
@@ -107,7 +111,7 @@ export default function PwaInstall() {
         <button
           type="button"
           onClick={install}
-          className="rounded-full px-3.5 py-1.5 text-[13px] font-bold whitespace-nowrap"
+          className="shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-bold whitespace-nowrap"
           style={{ background: "var(--xm-primary)", color: "var(--xm-primary-ink)" }}
         >
           {bn ? "ইনস্টল" : "Install"}

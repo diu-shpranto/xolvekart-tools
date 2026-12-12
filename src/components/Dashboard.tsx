@@ -8,6 +8,13 @@ import { buildFetchPayload, maskEmail, parseCredentialLines, type ParsedAccount 
 import { sortResultEntries } from "@/lib/result-sort";
 import { filterResultEntries } from "@/lib/result-filter";
 import { filterMessages } from "@/lib/mail-search";
+import {
+  SAVED_ACCOUNTS_KEY,
+  mergeSavedAccounts,
+  parseSavedAccounts,
+  savedAccountLine,
+  type SavedAccount,
+} from "@/lib/saved-accounts";
 import type { FetchResult, FetchStatus, MailboxMessage } from "@/lib/types";
 
 type Tab = "home" | "history" | "accounts" | "settings";
@@ -28,6 +35,43 @@ interface HistoryItem {
 }
 
 const HISTORY_KEY = "xolvemail_history_v1";
+
+const ACCOUNTS_COPY = {
+  bn: {
+    title: "Saved অ্যাকাউন্ট",
+    warning:
+      "⚠ Saved line শুধু এই device/browser-এই থাকে (localStorage) — server-এ কখনো পাঠানো হয় না, শুধু কোড নেওয়ার সময় token ব্যবহার হয়। Device-এ access থাকলে যে কেউ এগুলো দেখতে পারে, তাই shared device-এ save করবেন না।",
+    addLabel: "Account line paste করে save করুন",
+    placeholder: "email|password|token|client_id\nemail|token|client_id",
+    save: "Save করুন",
+    savedMsg: (n: number) => `✓ ${n}টা অ্যাকাউন্ট save হয়েছে`,
+    invalidMsg: "কোনো সঠিক account line পাওয়া যায়নি — format দেখে আবার দিন।",
+    emptyTitle: "এখনো কোনো অ্যাকাউন্ট save করা নেই",
+    emptyBody: "উপরে account line paste করে Save করুন — পরেরবার এক tap-এই হোমে নিয়ে কোড নিতে পারবেন, বারবার paste লাগবে না।",
+    use: "▶ ব্যবহার করুন",
+    useAll: "সবগুলো হোমে নিন",
+    remove: "মুছুন",
+    clearAll: "সব মুছে ফেলুন",
+    count: (n: number) => `${n}টা saved অ্যাকাউন্ট`,
+  },
+  en: {
+    title: "Saved accounts",
+    warning:
+      "⚠ Saved lines stay only on this device/browser (localStorage) — never sent to the server; the token is used only when you fetch a code. Anyone with access to this device can see them, so do not save on a shared device.",
+    addLabel: "Paste account lines to save",
+    placeholder: "email|password|token|client_id\nemail|token|client_id",
+    save: "Save accounts",
+    savedMsg: (n: number) => `✓ ${n} account${n === 1 ? "" : "s"} saved`,
+    invalidMsg: "No valid account line found — check the format and try again.",
+    emptyTitle: "No saved accounts yet",
+    emptyBody: "Paste account lines above and save them — next time one tap loads them on Home to fetch codes, no re-pasting.",
+    use: "▶ Use",
+    useAll: "Load all on Home",
+    remove: "Delete",
+    clearAll: "Clear all",
+    count: (n: number) => `${n} saved account${n === 1 ? "" : "s"}`,
+  },
+} as const;
 const CONCURRENCY = 4;
 
 function timeAgo(iso: string | undefined, t: (typeof STRINGS)["bn"]): string {
@@ -59,6 +103,9 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
   const [running, setRunning] = useState(false);
   const [waitForCode, setWaitForCode] = useState(false);
   const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [savedAccounts, setSavedAccounts] = useState<SavedAccount[]>([]);
+  const [saveInput, setSaveInput] = useState("");
+  const [saveMsg, setSaveMsg] = useState("");
   const [preview, setPreview] = useState<Entry | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [humanVerified, setHumanVerified] = useState(false);
@@ -192,6 +239,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
     } catch {
       /* ignore corrupt local data */
     }
+    setSavedAccounts(parseSavedAccounts(localStorage.getItem(SAVED_ACCOUNTS_KEY)));
   }, []);
 
 
@@ -333,6 +381,33 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
     }
     setCopiedKey(key);
     setTimeout(() => setCopiedKey(null), 1600);
+  }
+
+  function persistSaved(next: SavedAccount[]) {
+    setSavedAccounts(next);
+    try {
+      if (next.length === 0) localStorage.removeItem(SAVED_ACCOUNTS_KEY);
+      else localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(next));
+    } catch {
+      /* storage full/blocked — list still works for this session */
+    }
+  }
+
+  function saveAccountsFromInput() {
+    const ac = ACCOUNTS_COPY[lang];
+    const { accounts } = parseCredentialLines(saveInput);
+    if (accounts.length === 0) {
+      setSaveMsg(ac.invalidMsg);
+      return;
+    }
+    persistSaved(mergeSavedAccounts(savedAccounts, accounts));
+    setSaveInput("");
+    setSaveMsg(ac.savedMsg(accounts.length));
+  }
+
+  function useSavedAccounts(list: SavedAccount[]) {
+    setText(list.map(savedAccountLine).join("\n"));
+    setTab("home");
   }
 
   function shareLink(network: "facebook" | "whatsapp" | "telegram") {
@@ -794,11 +869,12 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
 
           <section className="mt-6">
             <h2 className="mb-4 text-[22px] font-extrabold tracking-tight sm:text-2xl">{t.relatedTitle}</h2>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 { name: "Temp Mail", href: "/temp-mail", desc: t.toolTempMailDesc },
                 { name: "2FA Generator", href: "/2fa", desc: t.tool2faDesc },
                 { name: "FB UID Check", href: "/fb-uid", desc: t.toolFbUidDesc },
+                { name: "Gmail Checker", href: "/gmail-checker", desc: t.toolGmailDesc },
               ].map((tool) => (
                 <Link key={tool.href} href={tool.href} className="xm-card xm-info block p-5 text-center">
                   <p className="text-sm font-bold">{tool.name}</p>
@@ -864,14 +940,129 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
       )}
 
       {tab === "accounts" && (
-        <section className="xm-card p-5 text-center sm:p-8">
-          <div className="mb-3 text-4xl" aria-hidden>
-            ▦
-          </div>
-          <h2 className="text-lg font-bold">{t.accountsTitle}</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed" style={{ color: "var(--xm-muted)" }}>
-            {t.accountsBody}
+        <section className="xm-card p-4 sm:p-5">
+          <h2 className="text-lg font-extrabold">{ACCOUNTS_COPY[lang].title}</h2>
+          <p
+            className="mt-3 rounded-xl px-3.5 py-2.5 text-[13px] font-semibold leading-relaxed"
+            style={{ background: "var(--xm-warn-bg)", color: "var(--xm-warn-ink)" }}
+            role="note"
+          >
+            {ACCOUNTS_COPY[lang].warning}
           </p>
+
+          <label htmlFor="save-accounts-input" className="mb-2 mt-4 block text-sm font-bold">
+            {ACCOUNTS_COPY[lang].addLabel}
+          </label>
+          <textarea
+            id="save-accounts-input"
+            value={saveInput}
+            onChange={(e) => setSaveInput(e.target.value)}
+            placeholder={ACCOUNTS_COPY[lang].placeholder}
+            rows={3}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            className="xm-input xm-mono w-full resize-y p-3 text-[13px] leading-relaxed"
+          />
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            <button type="button" onClick={saveAccountsFromInput} className="xm-btn-primary px-5 py-2.5 text-sm">
+              {ACCOUNTS_COPY[lang].save}
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  const clip = await navigator.clipboard.readText();
+                  if (clip) setSaveInput(clip);
+                } catch {
+                  /* clipboard unavailable */
+                }
+              }}
+              className="xm-sm-btn"
+            >
+              {t.paste}
+            </button>
+            {saveMsg && (
+              <span className="text-[13px] font-semibold" style={{ color: "var(--xm-primary)" }} role="status">
+                {saveMsg}
+              </span>
+            )}
+          </div>
+
+          {savedAccounts.length === 0 ? (
+            <div className="mt-6 py-6 text-center">
+              <div className="mb-2 text-4xl" aria-hidden>▦</div>
+              <h3 className="text-base font-bold">{ACCOUNTS_COPY[lang].emptyTitle}</h3>
+              <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed" style={{ color: "var(--xm-muted)" }}>
+                {ACCOUNTS_COPY[lang].emptyBody}
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-bold">{ACCOUNTS_COPY[lang].count(savedAccounts.length)}</p>
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => useSavedAccounts(savedAccounts)} className="xm-sm-btn">
+                    {ACCOUNTS_COPY[lang].useAll}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => persistSaved([])}
+                    className="xm-sm-btn"
+                    style={{ color: "var(--xm-danger)" }}
+                  >
+                    {ACCOUNTS_COPY[lang].clearAll}
+                  </button>
+                </div>
+              </div>
+              <ul className="mt-2.5 space-y-1.5">
+                {savedAccounts.map((a) => (
+                  <li
+                    key={a.email.toLowerCase()}
+                    className="flex flex-wrap items-center gap-1.5 rounded-xl px-2.5 py-2"
+                    style={{ background: "var(--xm-bg)", border: "1px solid var(--xm-border)" }}
+                  >
+                    <span className="min-w-0 flex-1 truncate text-xs font-semibold">{maskEmail(a.email)}</span>
+                    <button
+                      type="button"
+                      onClick={() => useSavedAccounts([a])}
+                      className="xm-sm-btn shrink-0 !px-2.5 !py-1 !text-[11px]"
+                      style={{ color: "var(--xm-primary)" }}
+                    >
+                      {ACCOUNTS_COPY[lang].use}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => copyText(a.email, `saved-email-${a.email}`)}
+                      className="xm-sm-btn shrink-0 !px-2.5 !py-1 !text-[11px]"
+                    >
+                      {copiedKey === `saved-email-${a.email}` ? `✓ ${t.copied}` : `📋 ${t.copyEmail}`}
+                    </button>
+                    {a.password && (
+                      <button
+                        type="button"
+                        onClick={() => copyText(a.password as string, `saved-pw-${a.email}`)}
+                        className="xm-sm-btn shrink-0 !px-2.5 !py-1 !text-[11px]"
+                      >
+                        {copiedKey === `saved-pw-${a.email}` ? `✓ ${t.copied}` : `🔑 ${t.copyPassword}`}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        persistSaved(savedAccounts.filter((x) => x.email.toLowerCase() !== a.email.toLowerCase()))
+                      }
+                      className="xm-sm-btn shrink-0 !px-2.5 !py-1 !text-[11px]"
+                      style={{ color: "var(--xm-danger)" }}
+                      aria-label={`${ACCOUNTS_COPY[lang].remove} ${maskEmail(a.email)}`}
+                    >
+                      {ACCOUNTS_COPY[lang].remove}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </section>
       )}
 

@@ -36,7 +36,8 @@ export const metadata: Metadata = {
 };
 
 export default function FbUidPage() {
-  const jsonLd = {
+  const jsonLd = [
+    {
     "@context": "https://schema.org",
     "@type": "WebApplication",
     name: "XolveMail Facebook UID Finder",
@@ -46,7 +47,30 @@ export default function FbUidPage() {
     description: DESCRIPTION,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     inLanguage: ["bn", "en"],
-  };
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: [
+        {
+          "@type": "Question",
+          name: "How do I find a Facebook UID from a profile link?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Paste an ID-bearing profile link (profile.php?id=, people/Name/UID, or fb.com/UID) into the tool and the numeric UID inside the link is extracted instantly in your browser. No Facebook login is needed.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "Why can't a username link give a Facebook UID?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "A username link (facebook.com/some.name) does not contain the numeric UID. You need an ID-bearing profile link; this tool explains how to get one and never shows a guessed UID.",
+          },
+        },
+      ],
+    },
+  ];
   return (
     <>
       <script
