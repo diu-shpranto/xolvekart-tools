@@ -492,13 +492,13 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
         <>
           {/* Hero — keyword H1 for search, tool right below it */}
           <section className="xm-appear mb-2.5 px-1 text-center sm:mb-4 sm:pt-2">
-            <h1 className="mx-auto max-w-3xl text-[17px] font-extrabold leading-[1.3] tracking-tight sm:text-[24px]">
+            <h1 className="mx-auto max-w-3xl text-[17px] font-extrabold leading-[1.3] tracking-tight sm:text-[24px] lg:max-w-4xl lg:text-[28px]">
               {t.heroTitle}
             </h1>
           </section>
 
           {/* Paste card — V3 console window */}
-          <section className="xm-card mx-auto max-w-3xl overflow-hidden !rounded-[18px] !p-0">
+          <section className="xm-card mx-auto max-w-3xl overflow-hidden !rounded-[18px] !p-0 lg:max-w-4xl">
             <div className="xm-console-bar">
               <span className="xm-dot xm-dot-r" aria-hidden />
               <span className="xm-dot xm-dot-y" aria-hidden />
@@ -693,7 +693,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
           </section>
 
           {/* Results */}
-          <section ref={resultsRef} className="mt-4 scroll-mt-[62px] sm:scroll-mt-[70px]">
+          <section ref={resultsRef} className="mx-auto mt-4 max-w-3xl scroll-mt-[62px] sm:scroll-mt-[70px] lg:max-w-4xl">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-bold">{t.results}</h2>
               {!running && failed.length > 0 && (
@@ -832,7 +832,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
           {/* FAQ */}
           <section className="mt-6">
             <h2 className="mb-4 text-[22px] font-extrabold tracking-tight sm:text-2xl">{t.faqTitle}</h2>
-            <div className="space-y-2.5">
+            <div className="grid items-start gap-2.5 lg:grid-cols-2">
               {t.faqs.map((faq) => (
                 <details key={faq.q} className="xm-card px-4 py-3.5">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold [&::-webkit-details-marker]:hidden">{faq.q}<span className="xm-mono text-lg leading-none" style={{ color: "var(--xm-primary)" }} aria-hidden>+</span></summary>

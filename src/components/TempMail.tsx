@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ToolNav from "@/components/ToolNav";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { STRINGS, type Lang } from "@/lib/i18n";
 import { usePrefs } from "@/lib/use-prefs";
@@ -191,8 +192,8 @@ export default function TempMail() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 pb-14">
-      <header className="xm-header -mx-4 mb-5 px-4"><div className="mx-auto flex h-[62px] max-w-3xl items-center justify-between gap-3">
+    <main className="mx-auto w-full max-w-3xl px-4 pb-14 lg:max-w-6xl lg:px-6">
+      <header className="xm-header -mx-4 mb-5 px-4 lg:-mx-6 lg:px-6"><div className="mx-auto flex h-[62px] max-w-3xl items-center justify-between gap-3 lg:max-w-6xl">
         <Link href="/" className="flex items-center gap-3">
           <span className="xm-mono text-lg font-bold" style={{ color: "var(--xm-primary)" }} aria-hidden>&gt;</span>
           <span>
@@ -213,9 +214,14 @@ export default function TempMail() {
         </div>
       </div></header>
 
-      <Link href="/" className="text-sm font-bold" style={{ color: "var(--xm-primary)" }}>{s.backHome}</Link>
-      <h1 className="mb-2 mt-3 text-2xl font-extrabold sm:text-3xl">{t.title}</h1>
-      <p className="mb-6 text-sm leading-relaxed sm:text-base" style={{ color: "var(--xm-muted)" }}>{t.sub}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link href="/" className="text-sm font-bold" style={{ color: "var(--xm-primary)" }}>{s.backHome}</Link>
+        <ToolNav current="/temp-mail" />
+      </div>
+      <div className="lg:max-w-2xl">
+        <h1 className="mb-2 mt-3 text-2xl font-extrabold sm:text-3xl lg:text-4xl">{t.title}</h1>
+        <p className="mb-6 text-sm leading-relaxed sm:text-base" style={{ color: "var(--xm-muted)" }}>{t.sub}</p>
+      </div>
 
       {error && (
         <div className="xm-card mb-4 p-4" role="alert" style={{ background: "var(--xm-danger-bg)", borderColor: "var(--xm-danger)" }}>
@@ -228,7 +234,8 @@ export default function TempMail() {
         </div>
       )}
 
-      <section className="xm-card p-4 sm:p-5" aria-label={t.yourAddress}>
+      <div className="lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:gap-5">
+      <section className="xm-card p-4 sm:p-5 lg:col-start-1 lg:row-start-1" aria-label={t.yourAddress}>
         <p className="mb-2 text-xs font-bold uppercase tracking-wide" style={{ color: "var(--xm-muted)" }}>{t.yourAddress}</p>
         {deleted && !mailbox ? (
           <>
@@ -254,7 +261,7 @@ export default function TempMail() {
       </section>
 
       {mailbox && (
-        <section className="xm-card mt-4 p-4 sm:p-5" aria-label={t.inbox}>
+        <section className="xm-card mt-4 p-4 sm:p-5 lg:sticky lg:top-[78px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0" aria-label={t.inbox}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-extrabold">{t.inbox}{messages.length > 0 ? ` (${messages.length})` : ""}</h2>
             <div className="flex items-center gap-3">
@@ -282,7 +289,7 @@ export default function TempMail() {
           ) : messages.length === 0 ? (
             <p className="text-sm leading-relaxed" style={{ color: "var(--xm-muted)" }}>{refreshing ? t.loadingInbox : t.empty}</p>
           ) : (
-            <ul className="divide-y" style={{ borderColor: "var(--xm-border)" }}>
+            <ul className="xm-scroll-list divide-y lg:max-h-[560px] lg:overflow-y-auto lg:pr-1" style={{ borderColor: "var(--xm-border)" }}>
               {messages.map((m) => (
                 <li key={m.id}>
                   <button type="button" className="w-full py-3 text-left" onClick={() => void readMessage(m.id)}>
@@ -300,11 +307,12 @@ export default function TempMail() {
         </section>
       )}
 
-      <p className="xm-card mt-4 p-4 text-xs leading-relaxed sm:text-sm" style={{ background: "var(--xm-warn-bg)", color: "var(--xm-warn-ink)" }}>
+      <p className="xm-card mt-4 p-4 text-xs leading-relaxed sm:text-sm lg:col-start-1 lg:row-start-2" style={{ background: "var(--xm-warn-bg)", color: "var(--xm-warn-ink)" }}>
         {t.disclosure}
       </p>
+      </div>
 
-      <section className="mt-8">
+      <section className="mt-8 lg:mt-12">
         <h2 className="mb-3 text-xl font-extrabold">{t.howTitle}</h2>
         <div className="grid gap-3 sm:grid-cols-3">
           {t.how.map((step) => (
@@ -318,7 +326,7 @@ export default function TempMail() {
 
       <section className="mt-8">
         <h2 className="mb-3 text-xl font-extrabold">{t.faqTitle}</h2>
-        <div className="space-y-3">
+        <div className="grid items-start gap-3 lg:grid-cols-2">
           {t.faqs.map((faq) => (
             <details key={faq.q} className="xm-card xm-info p-4">
               <summary className="cursor-pointer text-sm font-extrabold">{faq.q}</summary>

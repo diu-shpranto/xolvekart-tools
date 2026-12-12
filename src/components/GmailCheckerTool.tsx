@@ -15,6 +15,7 @@ import {
 } from "@/lib/email-check";
 import { STRINGS } from "@/lib/i18n";
 import { usePrefs } from "@/lib/use-prefs";
+import ToolNav from "@/components/ToolNav";
 
 const COPY = {
   bn: {
@@ -38,6 +39,8 @@ const COPY = {
     rateLimited: "অনেকবার check করা হয়েছে — একটু পরে আবার চেষ্টা করুন।",
     failed: "Check করা যায়নি — internet connection দেখে আবার চেষ্টা করুন।",
     summaryTitle: "ফলাফল",
+    emptyTitle: "এখনো check করা হয়নি",
+    emptyBody: "বামে email paste করে “Check করুন” চাপুন — ফলাফল এখানে দেখা যাবে।",
     searchPlaceholder: "Email দিয়ে খুঁজুন…",
     noMatch: "এই email-এর কোনো result নেই।",
     copyValid: "সঠিকগুলো copy",
@@ -129,6 +132,8 @@ const COPY = {
     rateLimited: "Too many checks — please wait a bit and try again.",
     failed: "Check failed — check your connection and try again.",
     summaryTitle: "Results",
+    emptyTitle: "Nothing checked yet",
+    emptyBody: "Paste emails on the left and tap “Check emails” — results will appear here.",
     searchPlaceholder: "Search by email…",
     noMatch: "No result for that email.",
     copyValid: "Copy valid",
@@ -323,9 +328,9 @@ export default function GmailCheckerTool() {
     : [];
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 pb-14">
-      <header className="xm-header -mx-4 mb-5 px-4">
-        <div className="mx-auto flex h-[62px] max-w-3xl items-center justify-between gap-3">
+    <main className="mx-auto w-full max-w-3xl px-4 pb-14 lg:max-w-6xl lg:px-6">
+      <header className="xm-header -mx-4 mb-5 px-4 lg:-mx-6 lg:px-6">
+        <div className="mx-auto flex h-[62px] max-w-3xl items-center justify-between gap-3 lg:max-w-6xl">
           <Link href="/" className="flex items-center gap-3">
             <span className="xm-mono text-lg font-bold" style={{ color: "var(--xm-primary)" }} aria-hidden>
               &gt;
@@ -361,30 +366,38 @@ export default function GmailCheckerTool() {
         </div>
       </header>
 
-      <Link href="/" className="text-sm font-bold" style={{ color: "var(--xm-primary)" }}>
-        {t.backHome}
-      </Link>
-
-      <div className="mt-3">
-        <span className="xm-chip inline-block px-3 py-1 text-xs">{c.badge}</span>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link href="/" className="text-sm font-bold" style={{ color: "var(--xm-primary)" }}>
+          {t.backHome}
+        </Link>
+        <ToolNav current="/gmail-checker" />
       </div>
-      <h1 className="mb-2 mt-3 text-2xl font-extrabold sm:text-3xl">{c.title}</h1>
-      <p className="mb-4 text-sm leading-relaxed sm:text-base" style={{ color: "var(--xm-muted)" }}>
-        {c.intro}
-      </p>
+
+      <div className="lg:flex lg:items-end lg:justify-between lg:gap-8">
+        <div className="lg:max-w-2xl">
+          <div className="mt-3">
+            <span className="xm-chip inline-block px-3 py-1 text-xs">{c.badge}</span>
+          </div>
+          <h1 className="mb-2 mt-3 text-2xl font-extrabold sm:text-3xl lg:text-4xl">{c.title}</h1>
+          <p className="mb-4 text-sm leading-relaxed sm:text-base lg:mb-0" style={{ color: "var(--xm-muted)" }}>
+            {c.intro}
+          </p>
+        </div>
+      </div>
 
       <section
-        className="mb-6 rounded-2xl p-4 sm:p-5"
+        className="mb-6 rounded-2xl p-4 sm:p-5 lg:mb-5 lg:flex lg:items-baseline lg:gap-3 lg:px-5 lg:py-3.5"
         style={{ background: "var(--xm-warn-bg)", border: "1px solid var(--xm-border)" }}
       >
-        <h2 className="text-sm font-extrabold" style={{ color: "var(--xm-warn-ink)" }}>
+        <h2 className="shrink-0 text-sm font-extrabold" style={{ color: "var(--xm-warn-ink)" }}>
           ⚠ {c.honestTitle}
         </h2>
-        <p className="mt-1.5 text-sm leading-relaxed" style={{ color: "var(--xm-muted)" }}>
+        <p className="mt-1.5 text-sm leading-relaxed lg:mt-0" style={{ color: "var(--xm-muted)" }}>
           {c.honestBody}
         </p>
       </section>
 
+      <div className="lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-5">
       <section className="xm-card overflow-hidden">
         <div className="xm-console-bar">
           <span className="xm-dot xm-dot-r" aria-hidden />
@@ -409,7 +422,7 @@ export default function GmailCheckerTool() {
             spellCheck={false}
             autoCapitalize="off"
             autoCorrect="off"
-            className="xm-input xm-mono w-full resize-y p-3 text-[13px] leading-relaxed"
+            className="xm-input xm-mono w-full resize-y p-3 text-[13px] leading-relaxed lg:h-[340px]"
           />
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs" style={{ color: "var(--xm-muted)" }}>
             <span>{c.countLine(parsed.emails.length)}</span>
@@ -466,7 +479,22 @@ export default function GmailCheckerTool() {
             </button>
           </div>
 
+        </div>
+      </section>
+
+      <aside className="xm-side-panel lg:sticky lg:top-[78px]" aria-label={c.summaryTitle}>
           <div aria-live="polite">
+            {!results && !error && (
+              <div className="hidden lg:block">
+                <p className="xm-mono text-3xl" style={{ color: "var(--xm-primary)" }} aria-hidden>
+                  ◎
+                </p>
+                <h2 className="mt-2 text-base font-extrabold">{c.emptyTitle}</h2>
+                <p className="mt-1 text-sm leading-relaxed" style={{ color: "var(--xm-muted)" }}>
+                  {c.emptyBody}
+                </p>
+              </div>
+            )}
             {error && (
               <div
                 className="xm-appear mt-4 rounded-2xl p-4 text-sm leading-relaxed"
@@ -482,7 +510,7 @@ export default function GmailCheckerTool() {
             )}
 
             {results && summary && (
-              <div className="xm-appear mt-5">
+              <div className="xm-appear mt-5 lg:mt-0">
                 <h2 className="text-base font-extrabold">{c.summaryTitle}</h2>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {summaryChips.map((chip) => (
@@ -538,7 +566,7 @@ export default function GmailCheckerTool() {
                     {c.noMatch}
                   </p>
                 ) : (
-                  <ul className="mt-3 space-y-2">
+                  <ul className="xm-scroll-list mt-3 space-y-2 lg:max-h-[540px] lg:overflow-y-auto lg:pr-1">
                     {visible.map((r) => (
                       <li
                         key={r.email.toLowerCase()}
@@ -574,10 +602,10 @@ export default function GmailCheckerTool() {
               </div>
             )}
           </div>
-        </div>
-      </section>
+      </aside>
+      </div>
 
-      <section className="mt-8">
+      <section className="mt-8 lg:mt-12">
         <h2 className="mb-3 text-xl font-extrabold">{c.howTitle}</h2>
         <div className="grid gap-3 sm:grid-cols-3">
           {c.howSteps.map((step) => (
@@ -593,7 +621,7 @@ export default function GmailCheckerTool() {
 
       <section className="mt-8">
         <h2 className="mb-3 text-xl font-extrabold">{c.faqTitle}</h2>
-        <div className="space-y-3">
+        <div className="grid gap-3 lg:grid-cols-2">
           {c.faqs.map((faq) => (
             <article key={faq.q} className="xm-card xm-info p-4 sm:p-5">
               <h3 className="mb-1.5 text-base font-extrabold">{faq.q}</h3>

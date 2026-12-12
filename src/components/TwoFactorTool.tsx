@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ToolNav from "@/components/ToolNav";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { STRINGS, type Lang } from "@/lib/i18n";
 import { usePrefs } from "@/lib/use-prefs";
@@ -346,9 +347,9 @@ export default function TwoFactorTool() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 pb-14">
-      <header className="xm-header -mx-4 mb-5 px-4">
-        <div className="mx-auto flex h-[62px] max-w-3xl items-center justify-between gap-3">
+    <main className="mx-auto w-full max-w-3xl px-4 pb-14 lg:max-w-6xl lg:px-6">
+      <header className="xm-header -mx-4 mb-5 px-4 lg:-mx-6 lg:px-6">
+        <div className="mx-auto flex h-[62px] max-w-3xl items-center justify-between gap-3 lg:max-w-6xl">
           <Link href="/" className="flex items-center gap-3">
             <span className="xm-mono text-lg font-bold" style={{ color: "var(--xm-primary)" }} aria-hidden>
               &gt;
@@ -384,17 +385,23 @@ export default function TwoFactorTool() {
         </div>
       </header>
 
-      <Link href="/" className="text-sm font-bold" style={{ color: "var(--xm-primary)" }}>
-        {t.backHome}
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link href="/" className="text-sm font-bold" style={{ color: "var(--xm-primary)" }}>
+          {t.backHome}
+        </Link>
+        <ToolNav current="/2fa" />
+      </div>
 
-      <div className="mb-5 mt-3">
+      <div className="mb-5 mt-3 lg:max-w-2xl">
         <span className="xm-chip inline-block px-3 py-1 text-xs">{x.badge}</span>
-        <h1 className="mb-2 mt-3 text-2xl font-extrabold leading-snug sm:text-3xl">{x.title}</h1>
+        <h1 className="mb-2 mt-3 text-2xl font-extrabold leading-snug sm:text-3xl lg:text-4xl">{x.title}</h1>
         <p className="text-sm leading-relaxed sm:text-base" style={{ color: "var(--xm-muted)" }}>
           {x.intro}
         </p>
       </div>
+
+      <div className="lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:gap-5">
+      <div className="lg:sticky lg:top-[78px]">
 
       {/* Add account */}
       <section className="xm-card p-4 sm:p-5" aria-label={x.add}>
@@ -449,9 +456,11 @@ export default function TwoFactorTool() {
           {x.securityItems[0]} {x.securityItems[1]}
         </p>
       </section>
+      </div>
 
+      <div className="min-w-0">
       {/* Accounts */}
-      <div className="mb-3 mt-7 flex items-center justify-between gap-3">
+      <div className="mb-3 mt-7 flex items-center justify-between gap-3 lg:mt-0">
         <h2 className="text-lg font-extrabold">{x.accountsTitle}</h2>
         {accounts.length > 0 && (
           <button type="button" onClick={clearAll} className="xm-sm-btn">
@@ -569,10 +578,13 @@ export default function TwoFactorTool() {
         </ul>
       )}
 
+      </div>
+      </div>
+
       {/* Security */}
-      <section className="xm-card xm-info mt-7 p-4 sm:p-5">
+      <section className="xm-card xm-info mt-7 p-4 sm:p-5 lg:mt-10">
         <h2 className="mb-2 text-base font-extrabold">{x.securityTitle}</h2>
-        <ul className="space-y-2">
+        <ul className="grid gap-2 lg:grid-cols-2 lg:gap-x-6">
           {x.securityItems.map((item) => (
             <li key={item} className="flex gap-2 text-sm leading-relaxed">
               <span style={{ color: "var(--xm-primary)" }} aria-hidden>
@@ -585,8 +597,8 @@ export default function TwoFactorTool() {
       </section>
 
       {/* How to */}
-      <h2 className="mb-3 mt-8 text-lg font-extrabold">{x.howTitle}</h2>
-      <div className="space-y-3">
+      <h2 className="mb-3 mt-8 text-lg font-extrabold lg:mt-12">{x.howTitle}</h2>
+      <div className="grid gap-3 lg:grid-cols-3">
         {x.howSteps.map((step) => (
           <section key={step.title} className="xm-card xm-info p-4 sm:p-5">
             <h3 className="mb-1 text-base font-extrabold">{step.title}</h3>
@@ -598,8 +610,8 @@ export default function TwoFactorTool() {
       </div>
 
       {/* FAQ */}
-      <h2 className="mb-3 mt-8 text-lg font-extrabold">{x.faqTitle}</h2>
-      <div className="space-y-3">
+      <h2 className="mb-3 mt-8 text-lg font-extrabold lg:mt-12">{x.faqTitle}</h2>
+      <div className="grid items-start gap-3 lg:grid-cols-2">
         {x.faqs.map((faq) => (
           <details key={faq.q} className="xm-card xm-info p-4 sm:p-5">
             <summary className="cursor-pointer text-sm font-extrabold sm:text-base">{faq.q}</summary>

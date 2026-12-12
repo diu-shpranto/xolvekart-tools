@@ -337,3 +337,24 @@ summary:focus-visible {
   .xm-editor { height: 152px; }
   .xm-console-bar { padding: 11px 14px; }
 }
+
+/* Desktop workspace side panel: invisible wrapper on mobile (layout
+   unchanged), a real card from lg up. */
+@media (min-width: 1024px) {
+  .xm-side-panel {
+    background: var(--xm-card);
+    border: 1px solid var(--xm-border);
+    border-radius: 20px;
+    box-shadow: var(--xm-shadow);
+    padding: 20px;
+  }
+  .xm-scroll-list {
+    scrollbar-width: thin;
+    scrollbar-color: var(--xm-border) transparent;
+  }
+  .xm-scroll-list::-webkit-scrollbar { width: 6px; }
+  .xm-scroll-list::-webkit-scrollbar-thumb {
+    background: var(--xm-border);
+    border-radius: 999px;
+  }
+}
