@@ -380,20 +380,10 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
       {tab === "home" && (
         <>
           {/* Hero — keyword H1 for search, tool right below it */}
-          <section className="xm-appear mb-6 px-1 pt-3 text-center sm:pt-7">
-            <p
-              className="xm-mono mb-4 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold"
-              style={{ background: "var(--xm-soft)", color: "var(--xm-primary)" }}
-            >
-              <span className="h-[7px] w-[7px] rounded-full" style={{ background: "var(--xm-primary)", boxShadow: "0 0 10px var(--xm-primary)" }} aria-hidden />
-              {t.freeBadge}
-            </p>
-            <h1 className="mx-auto max-w-3xl text-[29px] font-extrabold leading-[1.3] tracking-tight sm:text-[43px]">
+          <section className="xm-appear mb-4 px-1 pt-2 text-center">
+            <h1 className="mx-auto max-w-3xl text-[19px] font-extrabold leading-[1.35] tracking-tight sm:text-[24px]">
               {t.heroTitle}
             </h1>
-            <p className="mx-auto mt-3 max-w-xl text-[15px] leading-[1.8]" style={{ color: "var(--xm-muted)" }}>
-              {t.heroSub}
-            </p>
           </section>
 
           {/* Paste card — V3 console window */}
