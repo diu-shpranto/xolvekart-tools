@@ -6,6 +6,7 @@ import { STRINGS, type Lang } from "@/lib/i18n";
 import { usePrefs } from "@/lib/use-prefs";
 import { buildFetchPayload, maskEmail, parseCredentialLines, type ParsedAccount } from "@/lib/parser";
 import { sortResultEntries } from "@/lib/result-sort";
+import { filterResultEntries } from "@/lib/result-filter";
 import { filterMessages } from "@/lib/mail-search";
 import type { FetchResult, FetchStatus, MailboxMessage } from "@/lib/types";
 
@@ -54,6 +55,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
   const [tab, setTab] = useState<Tab>("home");
   const [text, setText] = useState("");
   const [entries, setEntries] = useState<Entry[]>([]);
+  const [resultQuery, setResultQuery] = useState("");
   const [running, setRunning] = useState(false);
   const [waitForCode, setWaitForCode] = useState(false);
   const [history, setHistory] = useState<HistoryItem[]>([]);
@@ -302,6 +304,12 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
   // Display-only order: success, then no_code, then errors/other (stable).
   // `entries` itself stays in run order for retry/copy-failed.
   const sortedEntries = useMemo(() => sortResultEntries(entries), [entries]);
+  // Email search over results (bulk runs): filter after sorting so the
+  // success-first order holds inside the filtered view too.
+  const visibleEntries = useMemo(
+    () => filterResultEntries(sortedEntries, resultQuery),
+    [sortedEntries, resultQuery],
+  );
   const failed = entries.filter((e) => e.status !== "success" && e.status !== "queued" && e.status !== "running");
   const doneCount = entries.filter((e) => e.status !== "queued" && e.status !== "running").length;
 
@@ -567,7 +575,10 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
               <button
                 type="button"
                 disabled={running || parsed.accounts.length === 0 || (Boolean(turnstileSiteKey) && !humanVerified)}
-                onClick={() => runAccounts(parsed.accounts)}
+                onClick={() => {
+                  setResultQuery("");
+                  runAccounts(parsed.accounts);
+                }}
                 className="xm-btn-primary flex-1 !rounded-2xl py-3 text-base sm:py-4 sm:text-lg"
               >
                 ⚡ {running ? t.fetching : t.getCodes}
@@ -635,13 +646,57 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
               )}
             </div>
 
+            {entries.length >= 2 && (
+              <div className="mb-2.5 flex items-center gap-2">
+                <input
+                  type="search"
+                  value={resultQuery}
+                  onChange={(e) => setResultQuery(e.target.value)}
+                  placeholder={t.resultSearchPlaceholder}
+                  aria-label={t.resultSearchPlaceholder}
+                  autoComplete="off"
+                  className="min-w-0 flex-1 rounded-xl px-3.5 py-2 text-sm outline-none"
+                  style={{
+                    background: "var(--xm-bg)",
+                    color: "var(--xm-ink)",
+                    border: "1px solid var(--xm-border)",
+                  }}
+                />
+                <span
+                  className="xm-mono shrink-0 text-xs font-semibold"
+                  style={{ color: "var(--xm-muted)" }}
+                  aria-live="polite"
+                >
+                  {visibleEntries.length}/{entries.length}
+                </span>
+                {resultQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setResultQuery("")}
+                    className="xm-chip shrink-0 px-2.5 py-1 text-xs"
+                    aria-label={t.clear}
+                  >
+                    ✕ {t.clear}
+                  </button>
+                )}
+              </div>
+            )}
+
             {entries.length === 0 ? (
               <p className="xm-card px-4 py-5 text-center text-sm" style={{ color: "var(--xm-muted)" }}>
                 {t.noResults}
               </p>
+            ) : visibleEntries.length === 0 ? (
+              <p
+                className="xm-card px-4 py-5 text-center text-sm"
+                style={{ color: "var(--xm-muted)" }}
+                role="status"
+              >
+                {t.resultSearchEmpty}
+              </p>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
-                {sortedEntries.map((entry) => (
+                {visibleEntries.map((entry) => (
                   <ResultTile
                     key={entry.account.email}
                     entry={entry}
