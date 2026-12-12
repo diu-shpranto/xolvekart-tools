@@ -1078,7 +1078,7 @@ function MailboxList({
   messages: MailboxMessage[];
   t: (typeof STRINGS)["bn"];
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
