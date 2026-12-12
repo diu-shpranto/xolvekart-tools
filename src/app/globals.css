@@ -168,27 +168,6 @@ summary:focus-visible {
   border-color: var(--xm-primary);
 }
 
-.xm-sender-chip {
-  background: var(--xm-bg);
-  color: var(--xm-muted);
-  border: 1px solid var(--xm-border);
-  border-radius: 999px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 5px 13px;
-  transition: all 0.2s ease;
-}
-.xm-sender-chip:hover {
-  border-color: var(--xm-primary);
-  color: var(--xm-primary);
-}
-.xm-sender-chip.on {
-  border-color: var(--xm-primary);
-  color: var(--xm-primary);
-  background: var(--xm-glow);
-}
-
 .xm-sm-btn {
   border: 1px solid var(--xm-border);
   background: var(--xm-surface2);
@@ -267,8 +246,9 @@ summary:focus-visible {
 }
 .xm-gutter-row {
   padding: 0 8px;
-  height: 22px;
+  min-height: 22px;
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 3px;
 }
@@ -284,8 +264,11 @@ summary:focus-visible {
   line-height: 22px;
   padding: 10px 12px;
   resize: vertical;
-  white-space: pre;
-  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .xm-log {

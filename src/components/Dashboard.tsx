@@ -8,7 +8,6 @@ import type { FetchResult, FetchStatus, MailboxMessage } from "@/lib/types";
 
 type Tab = "home" | "history" | "accounts" | "settings";
 type EntryStatus = FetchStatus | "queued" | "running" | "cancelled";
-type TimeWindow = "10m" | "1h" | "today" | "all";
 
 interface Entry {
   account: ParsedAccount;
@@ -39,18 +38,6 @@ function timeAgo(iso: string | undefined, t: (typeof STRINGS)["bn"]): string {
   return `${Math.floor(hours / 24)} ${t.daysAgo}`;
 }
 
-function sinceFor(window: TimeWindow): number | undefined {
-  const now = Date.now();
-  if (window === "10m") return now - 10 * 60_000;
-  if (window === "1h") return now - 60 * 60_000;
-  if (window === "today") {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    return d.getTime();
-  }
-  return undefined;
-}
-
 declare global {
   interface Window {
     turnstile?: {
@@ -67,17 +54,13 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
   const [text, setText] = useState("");
   const [entries, setEntries] = useState<Entry[]>([]);
   const [running, setRunning] = useState(false);
-  const [senderKeyword, setSenderKeyword] = useState("");
-  const [timeWindow, setTimeWindow] = useState<TimeWindow>("1h");
   const [waitForCode, setWaitForCode] = useState(false);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [preview, setPreview] = useState<Entry | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [humanVerified, setHumanVerified] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
-  const [logLines, setLogLines] = useState<Array<{ id: number; text: string; tone: "ok" | "err" | "dim" }>>([]);
-  const logIdRef = useRef(0);
-  const logRef = useRef<HTMLDivElement | null>(null);
+  const [gutterHeights, setGutterHeights] = useState<number[]>([]);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const gutterRef = useRef<HTMLDivElement | null>(null);
   const turnstileRef = useRef<HTMLDivElement | null>(null);
@@ -89,17 +72,47 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
   const lineCount = useMemo(() => rawLines.filter((l) => l.trim()).length, [rawLines]);
   const errorLineSet = useMemo(() => new Set(parsed.errors.map((e) => e.line)), [parsed.errors]);
 
-  const addLog = useCallback((text: string, tone: "ok" | "err" | "dim" = "dim") => {
-    const time = new Date().toTimeString().slice(0, 8);
-    logIdRef.current += 1;
-    const id = logIdRef.current;
-    setLogLines((prev) => [...prev.slice(-119), { id, text: `[${time}] ${text}`, tone }]);
-  }, []);
-
+  // Wrapped lines grow downward inside the box; measure each logical
+  // line's wrapped height with a hidden mirror (same font + content
+  // width) so gutter numbers stay aligned with their account line.
   useEffect(() => {
-    const el = logRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [logLines]);
+    const ta = textareaRef.current;
+    if (!ta) return;
+    const measure = () => {
+      const cs = getComputedStyle(ta);
+      const contentWidth =
+        ta.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      if (contentWidth <= 0) return;
+      const mirror = document.createElement("div");
+      mirror.style.cssText = [
+        "position:absolute",
+        "visibility:hidden",
+        "top:0",
+        "left:-9999px",
+        `width:${contentWidth}px`,
+        `font-family:${cs.fontFamily}`,
+        `font-size:${cs.fontSize}`,
+        `line-height:${cs.lineHeight}`,
+        "white-space:pre-wrap",
+        "overflow-wrap:anywhere",
+        "word-break:break-all",
+      ].join(";");
+      document.body.appendChild(mirror);
+      const heights = rawLines.map((line) => {
+        mirror.textContent = line.length > 0 ? line : " ";
+        return Math.max(22, mirror.offsetHeight);
+      });
+      mirror.remove();
+      setGutterHeights((prev) =>
+        prev.length === heights.length && prev.every((h, i) => h === heights[i]) ? prev : heights,
+      );
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(ta);
+    return () => ro.disconnect();
+  }, [rawLines, tab]);
+
 
   useEffect(() => {
     setShareUrl(window.location.href);
@@ -185,8 +198,6 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
           email: account.email,
           refreshToken: account.refreshToken,
           clientId: account.clientId,
-          senderKeyword: senderKeyword.trim() || undefined,
-          sinceMs: sinceFor(timeWindow),
         }),
         signal,
       });
@@ -196,7 +207,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
       }
       return data;
     },
-    [senderKeyword, timeWindow],
+    [],
   );
 
   const runAccounts = useCallback(
@@ -205,8 +216,6 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
       const controller = new AbortController();
       abortRef.current = controller;
       setRunning(true);
-      setLogLines([]);
-      addLog(`$ fetch --accounts ${accounts.length} · ${t.logStart}`);
       setEntries((prev) => {
         const fresh = accounts.map<Entry>((account) => ({ account, status: "queued" }));
         const keep = prev.filter((e) => !accounts.some((a) => a.email === e.account.email));
@@ -220,14 +229,12 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
           const account = queue.shift();
           if (!account) return;
           updateEntry(account.email, { status: "running", result: undefined, waitingUntil: undefined });
-          addLog(`${maskEmail(account.email)} → graph/messages …`);
           try {
             let result = await fetchOne(account, controller.signal);
             // Wait-for-code polling: re-check every 15s, up to 2 minutes.
             if (waitForCode && result.status === "no_code") {
               const deadline = Date.now() + 2 * 60_000;
               updateEntry(account.email, { status: "running", waitingUntil: deadline });
-              addLog(`${maskEmail(account.email)} · ${t.logWaiting}`);
               while (Date.now() < deadline && !controller.signal.aborted) {
                 await new Promise((r) => setTimeout(r, 15_000));
                 if (controller.signal.aborted) break;
@@ -237,14 +244,9 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
             }
             if (controller.signal.aborted) {
               updateEntry(account.email, { status: "cancelled", waitingUntil: undefined });
-              addLog(`${maskEmail(account.email)} · ${t.logCancelled}`, "err");
               return;
             }
             updateEntry(account.email, { status: result.status, result, waitingUntil: undefined });
-            addLog(
-              `${maskEmail(account.email)} · ${result.status === "success" ? "✓" : "✕"} ${t.status[result.status]}`,
-              result.status === "success" ? "ok" : "err",
-            );
             pushHistory({
               at: Date.now(),
               emailMasked: maskEmail(account.email),
@@ -254,21 +256,18 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
           } catch {
             if (controller.signal.aborted) {
               updateEntry(account.email, { status: "cancelled", waitingUntil: undefined });
-              addLog(`${maskEmail(account.email)} · ${t.logCancelled}`, "err");
               return;
             }
             updateEntry(account.email, { status: "network_error", waitingUntil: undefined });
-            addLog(`${maskEmail(account.email)} · ✕ ${t.status.network_error}`, "err");
           }
         }
       };
 
       await Promise.all(Array.from({ length: Math.min(CONCURRENCY, accounts.length) }, worker));
-      addLog(controller.signal.aborted ? t.logCancelled : t.logDone, controller.signal.aborted ? "err" : "ok");
       setRunning(false);
       abortRef.current = null;
     },
-    [addLog, fetchOne, pushHistory, t, updateEntry, waitForCode],
+    [fetchOne, pushHistory, updateEntry, waitForCode],
   );
 
   const cancel = () => abortRef.current?.abort();
@@ -279,7 +278,6 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
       if (clip) setText(clip);
     } catch {
       textareaRef.current?.focus();
-      addLog(t.pasteFailed, "err");
     }
   }
 
@@ -409,7 +407,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
             <div className="xm-editor">
               <div className="xm-gutter" ref={gutterRef} aria-hidden>
                 {rawLines.map((line, i) => (
-                  <div key={i} className="xm-gutter-row">
+                  <div key={i} className="xm-gutter-row" style={{ height: gutterHeights[i] ?? 22 }}>
                     <span>{i + 1}</span>
                     {line.trim() ? (
                       errorLineSet.has(i + 1) ? (
@@ -500,58 +498,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
               </p>
             )}
 
-            {/* Quick sender chips + filters */}
-            <p className="xm-mono mb-2 mt-5 text-xs font-bold uppercase tracking-[0.06em]" style={{ color: "var(--xm-muted)" }}>
-              {t.quickSenders}
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {["Facebook", "Google", "Instagram", "TikTok", "Microsoft"].map((name) => {
-                const active = senderKeyword.toLowerCase() === name.toLowerCase();
-                return (
-                  <button
-                    key={name}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setSenderKeyword(active ? "" : name)}
-                    className={`xm-sender-chip${active ? " on" : ""}`}
-                  >
-                    {name}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <div>
-                <label className="xm-mono mb-1.5 block text-xs font-bold uppercase tracking-[0.06em]" style={{ color: "var(--xm-muted)" }} htmlFor="xm-time">
-                  {t.timeWindow}
-                </label>
-                <select
-                  id="xm-time"
-                  value={timeWindow}
-                  onChange={(e) => setTimeWindow(e.target.value as TimeWindow)}
-                  className="xm-input w-full px-3.5 py-2.5 text-sm"
-                >
-                  {(Object.keys(t.timeOptions) as TimeWindow[]).map((key) => (
-                    <option key={key} value={key}>
-                      {t.timeOptions[key]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="xm-mono mb-1.5 block text-xs font-bold uppercase tracking-[0.06em]" style={{ color: "var(--xm-muted)" }} htmlFor="xm-sender">
-                  {t.customSender}
-                </label>
-                <input
-                  id="xm-sender"
-                  value={senderKeyword}
-                  onChange={(e) => setSenderKeyword(e.target.value)}
-                  placeholder={t.senderFilter}
-                  className="xm-input w-full px-3.5 py-2.5 text-sm"
-                />
-              </div>
-            </div>
-            <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-sm font-medium">
+            <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-sm font-medium">
               <input
                 type="checkbox"
                 checked={waitForCode}
@@ -575,7 +522,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
                 type="button"
                 disabled={running || parsed.accounts.length === 0 || (Boolean(turnstileSiteKey) && !humanVerified)}
                 onClick={() => runAccounts(parsed.accounts)}
-                className="xm-btn-primary flex-1 py-3.5 text-base"
+                className="xm-btn-primary flex-1 !rounded-2xl py-4 text-lg"
               >
                 ⚡ {running ? t.fetching : t.getCodes}
               </button>
@@ -610,23 +557,6 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
                 </div>
               </div>
             )}
-            </div>
-            {/* Live log — masked emails + status only, never token/code */}
-            <div className="xm-log border-t" style={{ borderColor: "var(--xm-border)" }} ref={logRef} aria-label={t.liveLog} aria-live="polite">
-              {logLines.length === 0 ? (
-                <div>
-                  <span className="xm-log-time">{t.logReady}</span>
-                </div>
-              ) : (
-                logLines.map((line) => (
-                  <div
-                    key={line.id}
-                    className={line.tone === "ok" ? "xm-log-ok" : line.tone === "err" ? "xm-log-err" : undefined}
-                  >
-                    {line.text}
-                  </div>
-                ))
-              )}
             </div>
           </section>
 
