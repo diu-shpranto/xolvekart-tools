@@ -9,6 +9,7 @@ import {
   type EmailCheckResult,
 } from "@/lib/email-check";
 import { rateLimit } from "@/lib/rate-limit";
+import { enrichWithSonjj, sonjjEnabled } from "@/lib/sonjj";
 
 export const runtime = "nodejs";
 export const maxDuration = 20;
@@ -22,8 +23,8 @@ export const maxDuration = 20;
  */
 
 const MAX_BODY_BYTES = 131_072;
-const PER_MINUTE_LIMIT = 20; // per IP — each call can check up to 300 emails
-const PER_DAY_LIMIT = 1_000;
+const PER_MINUTE_LIMIT = 60; // per IP — client checks in 25-email chunks (300 = 12 calls)
+const PER_DAY_LIMIT = 5_000;
 const DNS_TIMEOUT_MS = 3_000;
 const MX_CONCURRENCY = 20;
 
@@ -136,5 +137,10 @@ export async function POST(req: Request) {
     return buildResult(email, p ? (mxByDomain.get(p.domain) ?? null) : null);
   });
 
-  return json({ results, summary: summarize(results) });
+  // Optional paid provider (SONJJ_API_KEY): real live/verify/disabled for
+  // Gmail/Outlook only. Absent key = silently format+MX only.
+  const accountStatusEnabled = sonjjEnabled();
+  if (accountStatusEnabled) await enrichWithSonjj(results);
+
+  return json({ results, summary: summarize(results), accountStatusEnabled });
 }

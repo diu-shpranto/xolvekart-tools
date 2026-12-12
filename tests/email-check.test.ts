@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   MAX_EMAILS,
   buildResult,
+  chunkEmails,
+  filterByStatus,
+  providerOf,
   filterResults,
   invalidEmails,
   isDisposableDomain,
@@ -141,6 +144,8 @@ describe("summary and lists", () => {
       mxUnknown: 1,
       gmail: 1,
       role: 1,
+      providers: { gmail: 1, microsoft: 0, yahoo: 0, other: 5 },
+      account: { live: 0, verify: 0, disabled: 0, unknown: 0 },
     });
   });
 
@@ -155,8 +160,8 @@ describe("summary and lists", () => {
 
   it("text report is honest about Gmail status", () => {
     const text = resultsToText(results);
-    expect(text).toContain("a@gmail.com\tOK (format + MX)\tGmail");
-    expect(text).toContain("NOT checked");
+    expect(text).toContain("a@gmail.com\tOK (format + MX)\tgmail");
+    expect(text).toContain("only format & MX are checked");
     expect(text).not.toMatch(/	(DISABLED|VERIFY)/i);
   });
 
@@ -166,5 +171,42 @@ describe("summary and lists", () => {
     ]);
     expect(filterResults(results, "  ")).toHaveLength(6);
     expect(filterResults(results, "zzz")).toHaveLength(0);
+  });
+});
+
+describe("provider type", () => {
+  it("classifies gmail/microsoft/yahoo/other by domain", () => {
+    expect(providerOf("gmail.com")).toBe("gmail");
+    expect(providerOf("googlemail.com")).toBe("gmail");
+    expect(providerOf("outlook.com")).toBe("microsoft");
+    expect(providerOf("hotmail.com")).toBe("microsoft");
+    expect(providerOf("live.com")).toBe("microsoft");
+    expect(providerOf("yahoo.com")).toBe("yahoo");
+    expect(providerOf("ymail.com")).toBe("yahoo");
+    expect(providerOf("company.com.bd")).toBe("other");
+    expect(buildResult("a@hotmail.com", ["mx"]).provider).toBe("microsoft");
+    expect(buildResult("bad@", null).provider).toBe("other");
+  });
+});
+
+describe("chunking and status filter", () => {
+  it("chunks into 25s preserving order", () => {
+    const items = Array.from({ length: 60 }, (_, i) => i);
+    expect(chunkEmails(items, 25).map((c) => c.length)).toEqual([25, 25, 10]);
+    expect(chunkEmails([], 25)).toEqual([]);
+  });
+
+  it("filters by status and by account status", () => {
+    const results = [
+      buildResult("a@gmail.com", ["mx"]),
+      buildResult("x@mailinator.com", ["mx"]),
+      buildResult("bad@", null),
+    ];
+    results[0].accountStatus = "live";
+    expect(filterByStatus(results, "all")).toHaveLength(3);
+    expect(filterByStatus(results, "ok").map((r) => r.email)).toEqual(["a@gmail.com"]);
+    expect(filterByStatus(results, "disposable")).toHaveLength(1);
+    expect(filterByStatus(results, "live").map((r) => r.email)).toEqual(["a@gmail.com"]);
+    expect(filterByStatus(results, "disabled")).toHaveLength(0);
   });
 });

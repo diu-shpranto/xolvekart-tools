@@ -4,14 +4,19 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import {
   MAX_EMAILS,
+  chunkEmails,
+  filterByStatus,
   filterResults,
   invalidEmails,
   parseBulkEmails,
   resultsToText,
   summarize,
   validEmails,
+  type AccountStatus,
   type EmailCheckResult,
   type EmailCheckStatus,
+  type EmailProvider,
+  type StatusFilter,
 } from "@/lib/email-check";
 import { STRINGS } from "@/lib/i18n";
 import { usePrefs } from "@/lib/use-prefs";
@@ -23,9 +28,7 @@ const COPY = {
     title: "Gmail / Email Checker",
     intro:
       "Email address গুলো paste করুন — format ঠিক আছে কিনা আর domain-এ mail server (MX) আছে কিনা যাচাই করে দেওয়া হবে। Disposable domain আর role address-ও চিহ্নিত করা হয়।",
-    honestTitle: "সৎভাবে জেনে রাখুন",
-    honestBody:
-      "এই tool format ও domain check করে; Gmail account disabled/verify কিনা Google বাইরে থেকে জানায় না, তাই সেটা নিশ্চিত বলা যায় না — নিজের account হলে login করে দেখুন। যেসব site “disabled / verify” label দেখায়, তারা অনুমান বা ঘুরপথে check করে — প্রায়ই ভুল হয়। আমরা ভুয়া label দিই না।",
+    honestBody: "Format ও domain check হয়; account disabled/verify কিনা Google বাইরে থেকে জানায় না।",
     pasteLabel: "Email address গুলো paste করুন (এক লাইনে একটা)",
     placeholder:
       "rahim@gmail.com\nkarim@company.com.bd\ninfo@shop.com\nভুল-format@",
@@ -46,6 +49,37 @@ const COPY = {
     copyValid: "সঠিকগুলো copy",
     copyInvalid: "ভুলগুলো copy",
     download: ".txt download",
+    attachFile: "📎 .txt file",
+    fileTooBig: "File অনেক বড় — সর্বোচ্চ 256KB .txt দিন।",
+    fileLoaded: (n: number) => `File থেকে ${n}টা email নেওয়া হয়েছে`,
+    cancel: "বাতিল",
+    progress: (done: number, total: number) => `${done}/${total} check হয়েছে`,
+    filterLabel: "Status filter",
+    copyFiltered: "Filtered copy",
+    filters: {
+      all: "সব",
+      ok: "✅ Valid (format+MX)",
+      invalid_format: "⚠ Format ভুল",
+      no_mx: "❌ MX নেই",
+      disposable: "⚠ Disposable",
+      mx_unknown: "⚠ Unknown",
+      live: "🟢 Live",
+      verify: "🟡 Verify",
+      disabled: "🔴 Disabled",
+      unknown: "⚪ Account unknown",
+    } satisfies Record<StatusFilter, string>,
+    accountStatuses: {
+      live: "🟢 Live",
+      verify: "🟡 Verify লাগবে",
+      disabled: "🔴 Disabled",
+      unknown: "⚪ Account জানা যায়নি",
+    } satisfies Record<AccountStatus, string>,
+    providerLabels: {
+      gmail: "Gmail",
+      microsoft: "Outlook/Hotmail",
+      yahoo: "Yahoo",
+      other: "Other",
+    } satisfies Record<EmailProvider, string>,
     statuses: {
       ok: "✅ Format ঠিক · MX আছে",
       invalid_format: "⚠ Format ভুল",
@@ -104,6 +138,10 @@ const COPY = {
         a: "না। Email গুলো শুধু ওই একটা check-এর জন্যই server-এ পাঠানো হয় (domain-এর MX দেখার জন্য), তারপর ফেলে দেওয়া হয়। Database বা log-এ কিছুই রাখা হয় না।",
       },
       {
+        q: "অন্য checker site থেকে এটা আলাদা কীভাবে?",
+        a: "এখানে login ছাড়াই একবারে ৩০০টা email পর্যন্ত সম্পূর্ণ ফ্রি check করা যায় — কোনো daily guest limit বা credit লাগে না। অনেক checker site-এ guest হিসেবে দিনে সীমিত (যেমন ১০০টা) check ফ্রি থাকে, তারপর account/credit লাগে।",
+      },
+      {
         q: "একসাথে কয়টা email check করা যায়?",
         a: "একবারে সর্বোচ্চ ৩০০টা। তার বেশি হলে ভাগ করে check করুন।",
       },
@@ -116,9 +154,7 @@ const COPY = {
     title: "Gmail / Email Checker",
     intro:
       "Paste email addresses and we check whether the format is valid and the domain has a mail server (MX records). Disposable domains and role addresses are flagged too.",
-    honestTitle: "Honest note",
-    honestBody:
-      "This tool checks format and domain. Whether a Gmail account is disabled or needs verification is not something Google reveals to outsiders, so it cannot be stated for sure — if it is your account, log in to see. Sites that show “disabled / verify” labels are guessing or probing around Google, and are often wrong. We do not show fake labels.",
+    honestBody: "Format and domain are checked; Google does not reveal whether an account is disabled or needs verification.",
     pasteLabel: "Paste email addresses (one per line)",
     placeholder:
       "rahim@gmail.com\nkarim@company.com.bd\ninfo@shop.com\nbad-format@",
@@ -139,6 +175,37 @@ const COPY = {
     copyValid: "Copy valid",
     copyInvalid: "Copy invalid",
     download: "Download .txt",
+    attachFile: "📎 .txt file",
+    fileTooBig: "File too large — max 256KB .txt.",
+    fileLoaded: (n: number) => `Loaded ${n} emails from file`,
+    cancel: "Cancel",
+    progress: (done: number, total: number) => `${done}/${total} checked`,
+    filterLabel: "Status filter",
+    copyFiltered: "Copy filtered",
+    filters: {
+      all: "All",
+      ok: "✅ Valid (format+MX)",
+      invalid_format: "⚠ Invalid format",
+      no_mx: "❌ No MX",
+      disposable: "⚠ Disposable",
+      mx_unknown: "⚠ Unknown",
+      live: "🟢 Live",
+      verify: "🟡 Verify",
+      disabled: "🔴 Disabled",
+      unknown: "⚪ Account unknown",
+    } satisfies Record<StatusFilter, string>,
+    accountStatuses: {
+      live: "🟢 Live",
+      verify: "🟡 Verify required",
+      disabled: "🔴 Disabled",
+      unknown: "⚪ Account unknown",
+    } satisfies Record<AccountStatus, string>,
+    providerLabels: {
+      gmail: "Gmail",
+      microsoft: "Outlook/Hotmail",
+      yahoo: "Yahoo",
+      other: "Other",
+    } satisfies Record<EmailProvider, string>,
     statuses: {
       ok: "✅ Valid format · MX found",
       invalid_format: "⚠ Invalid format",
@@ -197,6 +264,10 @@ const COPY = {
         a: "No. Emails are sent to the server only for that one check (to look up the domain's MX), then discarded. Nothing is kept in a database or logs.",
       },
       {
+        q: "How is this different from other checker sites?",
+        a: "Here you can check up to 300 emails at once, completely free and without login — no daily guest limit or credits. Many checker sites limit guests to a set number per day (for example 100), then require an account or credits.",
+      },
+      {
         q: "How many emails can I check at once?",
         a: "Up to 300 per check. Split larger lists into batches.",
       },
@@ -229,6 +300,12 @@ export default function GmailCheckerTool() {
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [copiedKey, setCopiedKey] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [accountEnabled, setAccountEnabled] = useState(false);
+  const [fileNote, setFileNote] = useState("");
+  const abortRef = useRef<AbortController | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const t = STRINGS[lang];
   const c = COPY[lang];
@@ -239,8 +316,8 @@ export default function GmailCheckerTool() {
     [results],
   );
   const visible = useMemo(
-    () => (results ? filterResults(results, query) : []),
-    [results, query],
+    () => (results ? filterResults(filterByStatus(results, statusFilter), query) : []),
+    [results, query, statusFilter],
   );
 
   async function runCheck() {
@@ -249,33 +326,63 @@ export default function GmailCheckerTool() {
       textareaRef.current?.focus();
       return;
     }
+    const controller = new AbortController();
+    abortRef.current = controller;
     setChecking(true);
     setError("");
     setQuery("");
+    setStatusFilter("all");
+    setResults([]);
+    const total = parsed.emails.length;
+    setProgress({ done: 0, total });
+    const collected: EmailCheckResult[] = [];
     try {
-      const res = await fetch("/api/email-check", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ emails: parsed.emails }),
-      });
-      const data = (await res.json().catch(() => null)) as {
-        results?: EmailCheckResult[];
-        error?: string;
-      } | null;
-      if (res.status === 429) {
-        setError(c.rateLimited);
-        return;
+      for (const chunk of chunkEmails(parsed.emails, 25)) {
+        if (controller.signal.aborted) break;
+        const res = await fetch("/api/email-check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ emails: chunk }),
+          signal: controller.signal,
+        });
+        const data = (await res.json().catch(() => null)) as {
+          results?: EmailCheckResult[];
+          error?: string;
+          accountStatusEnabled?: boolean;
+        } | null;
+        if (res.status === 429) {
+          setError(c.rateLimited);
+          break;
+        }
+        if (!res.ok || !data?.results) {
+          setError(c.failed);
+          break;
+        }
+        if (data.accountStatusEnabled) setAccountEnabled(true);
+        collected.push(...data.results);
+        setResults([...collected]);
+        setProgress({ done: collected.length, total });
       }
-      if (!res.ok || !data?.results) {
-        setError(c.failed);
-        return;
-      }
-      setResults(data.results);
-    } catch {
-      setError(c.failed);
+    } catch (err) {
+      if ((err as Error)?.name !== "AbortError") setError(c.failed);
     } finally {
       setChecking(false);
+      abortRef.current = null;
     }
+  }
+
+  async function onFile(file: File | undefined) {
+    if (!file) return;
+    if (file.size > 256 * 1024) {
+      setError(c.fileTooBig);
+      return;
+    }
+    const text = await file.text().catch(() => "");
+    const loaded = parseBulkEmails(text);
+    setInput(loaded.emails.join("\n"));
+    setResults(null);
+    setError("");
+    setFileNote(c.fileLoaded(loaded.emails.length));
   }
 
   async function copyText(text: string, key: string) {
@@ -322,8 +429,18 @@ export default function GmailCheckerTool() {
         ...(summary.mxUnknown > 0
           ? [{ label: c.summaryLabels.mxUnknown, value: summary.mxUnknown }]
           : []),
-        { label: c.summaryLabels.gmail, value: summary.gmail },
+        { label: c.providerLabels.gmail, value: summary.providers.gmail },
+        { label: c.providerLabels.microsoft, value: summary.providers.microsoft },
+        { label: c.providerLabels.yahoo, value: summary.providers.yahoo },
+        { label: c.providerLabels.other, value: summary.providers.other },
         { label: c.summaryLabels.role, value: summary.role },
+        ...(accountEnabled
+          ? [
+              { label: c.accountStatuses.live, value: summary.account.live },
+              { label: c.accountStatuses.verify, value: summary.account.verify },
+              { label: c.accountStatuses.disabled, value: summary.account.disabled },
+            ]
+          : []),
       ]
     : [];
 
@@ -382,20 +499,11 @@ export default function GmailCheckerTool() {
           <p className="mb-4 text-sm leading-relaxed sm:text-base lg:mb-0" style={{ color: "var(--xm-muted)" }}>
             {c.intro}
           </p>
+          <p className="mt-1.5 text-xs" style={{ color: "var(--xm-muted)" }}>
+            {c.honestBody}
+          </p>
         </div>
       </div>
-
-      <section
-        className="mb-6 rounded-2xl p-4 sm:p-5 lg:mb-5 lg:flex lg:items-baseline lg:gap-3 lg:px-5 lg:py-3.5"
-        style={{ background: "var(--xm-warn-bg)", border: "1px solid var(--xm-border)" }}
-      >
-        <h2 className="shrink-0 text-sm font-extrabold" style={{ color: "var(--xm-warn-ink)" }}>
-          ⚠ {c.honestTitle}
-        </h2>
-        <p className="mt-1.5 text-sm leading-relaxed lg:mt-0" style={{ color: "var(--xm-muted)" }}>
-          {c.honestBody}
-        </p>
-      </section>
 
       <div className="lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-5">
       <section className="xm-card overflow-hidden">
@@ -440,6 +548,30 @@ export default function GmailCheckerTool() {
             >
               {checking ? c.checking : `⚡ ${c.check}`}
             </button>
+            {checking && (
+              <button
+                type="button"
+                onClick={() => abortRef.current?.abort()}
+                className="xm-sm-btn"
+                style={{ color: "var(--xm-danger)" }}
+              >
+                {c.cancel}
+              </button>
+            )}
+            <button type="button" onClick={() => fileRef.current?.click()} className="xm-sm-btn">
+              {c.attachFile}
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".txt,text/plain"
+              className="hidden"
+              aria-label={c.attachFile}
+              onChange={(e) => {
+                void onFile(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
             <button
               type="button"
               onClick={async () => {
@@ -478,13 +610,35 @@ export default function GmailCheckerTool() {
               example.txt
             </button>
           </div>
+          {fileNote && (
+            <p className="mt-2 text-xs font-semibold" style={{ color: "var(--xm-primary)" }}>
+              {fileNote}
+            </p>
+          )}
+          {progress && (checking || progress.done < progress.total) && (
+            <div className="mt-3" role="status" aria-live="polite">
+              <div className="mb-1 flex justify-between text-xs font-semibold" style={{ color: "var(--xm-muted)" }}>
+                <span>{c.checking}</span>
+                <span>{c.progress(progress.done, progress.total)}</span>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full" style={{ background: "var(--xm-soft)" }}>
+                <div
+                  className="h-full rounded-full transition-all"
+                  style={{
+                    width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%`,
+                    background: "var(--xm-primary)",
+                  }}
+                />
+              </div>
+            </div>
+          )}
 
         </div>
       </section>
 
       <aside className="xm-side-panel lg:sticky lg:top-[78px]" aria-label={c.summaryTitle}>
           <div aria-live="polite">
-            {!results && !error && (
+            {results === null && !error && (
               <div className="hidden lg:block">
                 <p className="xm-mono text-3xl" style={{ color: "var(--xm-primary)" }} aria-hidden>
                   ◎
@@ -509,7 +663,7 @@ export default function GmailCheckerTool() {
               </div>
             )}
 
-            {results && summary && (
+            {results !== null && summary && (
               <div className="xm-appear mt-5 lg:mt-0">
                 <h2 className="text-base font-extrabold">{c.summaryTitle}</h2>
                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -539,6 +693,40 @@ export default function GmailCheckerTool() {
                   </button>
                   <button type="button" className="xm-sm-btn" onClick={downloadReport}>
                     ⬇ {c.download}
+                  </button>
+                </div>
+
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <label className="text-xs font-bold" htmlFor="xm-status-filter">
+                    {c.filterLabel}
+                  </label>
+                  <select
+                    id="xm-status-filter"
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+                    className="xm-input px-3 py-2 text-sm"
+                  >
+                    {(Object.keys(c.filters) as StatusFilter[])
+                      .filter(
+                        (key) =>
+                          accountEnabled ||
+                          !["live", "verify", "disabled", "unknown"].includes(key),
+                      )
+                      .map((key) => (
+                        <option key={key} value={key}>
+                          {c.filters[key]}
+                        </option>
+                      ))}
+                  </select>
+                  <button
+                    type="button"
+                    className="xm-sm-btn"
+                    disabled={visible.length === 0}
+                    onClick={() => copyText(visible.map((r) => r.email).join("\n"), "filtered")}
+                  >
+                    {copiedKey === "filtered"
+                      ? `✓ ${t.copied}`
+                      : `⧉ ${c.copyFiltered} (${visible.length})`}
                   </button>
                 </div>
 
@@ -583,10 +771,18 @@ export default function GmailCheckerTool() {
                           >
                             {c.statuses[r.status]}
                           </span>
+                          {r.accountStatus && (
+                            <span
+                              className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold"
+                              style={{ background: "var(--xm-soft)", color: "var(--xm-ink)" }}
+                            >
+                              {c.accountStatuses[r.accountStatus]}
+                            </span>
+                          )}
                         </div>
-                        {(r.isGmail || r.isRole || r.mxHosts.length > 0) && (
+                        {(r.provider !== "other" || r.isRole || r.mxHosts.length > 0) && (
                           <p className="mt-1 flex flex-wrap gap-x-2 text-[11px]" style={{ color: "var(--xm-muted)" }}>
-                            {r.isGmail && <span>· {c.gmailNote}</span>}
+                            {r.provider !== "other" && <span>· {c.providerLabels[r.provider]}</span>}
                             {r.isRole && <span>· {c.roleNote}</span>}
                             {r.mxHosts.length > 0 && (
                               <span className="xm-mono break-all">

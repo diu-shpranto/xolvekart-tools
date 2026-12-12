@@ -81,6 +81,8 @@ npm run dev                  # http://localhost:3000
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY` | Set **both** to enable the Cloudflare Turnstile human check. Unset = no captcha. |
 | `NEXT_PUBLIC_GA_ID` | Google Analytics 4 ID; script loads only if set. |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | Plausible domain; script loads only if set. |
+| `SONJJ_API_KEY` | Optional paid provider (Sonjj) for real Gmail/Outlook live/verify/disabled status in the Gmail Checker. Server-side only, never sent to the browser; per-request credit cap in code. Unset = free format+MX check only. |
+| `SONJJ_API_URL` | Optional override for the Sonjj check endpoint. |
 
 `.env.local` is gitignored — never commit real values.
 

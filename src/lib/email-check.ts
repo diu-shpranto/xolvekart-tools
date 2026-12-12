@@ -19,9 +19,17 @@ export type EmailCheckStatus =
   | "disposable" // format + MX fine, but a known throwaway domain
   | "mx_unknown"; // DNS lookup failed/timed out — cannot confirm
 
+export type EmailProvider = "gmail" | "microsoft" | "yahoo" | "other";
+
+/** Real account state — ONLY ever set from the optional paid provider
+ *  (SONJJ_API_KEY), never guessed/probed by us. Absent otherwise. */
+export type AccountStatus = "live" | "verify" | "disabled" | "unknown";
+
 export interface EmailCheckResult {
   email: string;
   status: EmailCheckStatus;
+  provider: EmailProvider;
+  accountStatus?: AccountStatus;
   /** Domain part (lowercase), empty when format is invalid. */
   domain: string;
   isGmail: boolean;
@@ -141,6 +149,21 @@ export function isGmailDomain(domain: string): boolean {
   return domain === "gmail.com" || domain === "googlemail.com";
 }
 
+const MICROSOFT_DOMAINS = new Set([
+  "outlook.com","hotmail.com","live.com","msn.com","outlook.com.bd",
+  "hotmail.co.uk","live.co.uk","outlook.in","hotmail.in",
+]);
+const YAHOO_DOMAINS = new Set([
+  "yahoo.com","yahoo.co.uk","yahoo.com.bd","yahoo.in","ymail.com","rocketmail.com",
+]);
+
+export function providerOf(domain: string): EmailProvider {
+  if (isGmailDomain(domain)) return "gmail";
+  if (MICROSOFT_DOMAINS.has(domain)) return "microsoft";
+  if (YAHOO_DOMAINS.has(domain)) return "yahoo";
+  return "other";
+}
+
 export function isDisposableDomain(domain: string): boolean {
   return DISPOSABLE_DOMAINS.has(domain);
 }
@@ -197,6 +220,7 @@ export function buildResult(
     return {
       email: raw.trim(),
       status: "invalid_format",
+      provider: "other",
       domain: "",
       isGmail: false,
       isDisposable: false,
@@ -207,6 +231,7 @@ export function buildResult(
   const disposable = isDisposableDomain(parsed.domain);
   const base = {
     email: parsed.email,
+    provider: providerOf(parsed.domain),
     domain: parsed.domain,
     isGmail: isGmailDomain(parsed.domain),
     isDisposable: disposable,
@@ -236,6 +261,8 @@ export interface EmailCheckSummary {
   mxUnknown: number;
   gmail: number;
   role: number;
+  providers: Record<EmailProvider, number>;
+  account: Record<AccountStatus, number>;
 }
 
 export function summarize(results: readonly EmailCheckResult[]): EmailCheckSummary {
@@ -248,6 +275,8 @@ export function summarize(results: readonly EmailCheckResult[]): EmailCheckSumma
     mxUnknown: 0,
     gmail: 0,
     role: 0,
+    providers: { gmail: 0, microsoft: 0, yahoo: 0, other: 0 },
+    account: { live: 0, verify: 0, disabled: 0, unknown: 0 },
   };
   for (const r of results) {
     if (r.status === "ok") summary.ok += 1;
@@ -257,6 +286,8 @@ export function summarize(results: readonly EmailCheckResult[]): EmailCheckSumma
     else summary.mxUnknown += 1;
     if (r.isGmail) summary.gmail += 1;
     if (r.isRole) summary.role += 1;
+    summary.providers[r.provider] += 1;
+    if (r.accountStatus) summary.account[r.accountStatus] += 1;
   }
   return summary;
 }
@@ -286,14 +317,15 @@ export function resultsToText(results: readonly EmailCheckResult[]): string {
   };
   const lines = results.map((r) => {
     const notes = [
-      r.isGmail ? "Gmail" : "",
+      r.provider !== "other" ? r.provider : "",
       r.isRole ? "role address" : "",
+      r.accountStatus ? `account: ${r.accountStatus}` : "",
     ].filter(Boolean);
     return `${r.email}\t${label[r.status]}${notes.length ? `\t${notes.join(", ")}` : ""}`;
   });
   return [
     "XolveMail Email Checker — format & domain (MX) check only.",
-    "Note: Gmail disabled/verify status is not exposed by Google and is NOT checked here.",
+    "Note: account live/verify/disabled is shown only when the optional paid provider is configured; otherwise only format & MX are checked.",
     "",
     ...lines,
     "",
@@ -308,4 +340,23 @@ export function filterResults(
   const needle = query.trim().toLowerCase();
   if (!needle) return [...results];
   return results.filter((r) => r.email.toLowerCase().includes(needle));
+}
+
+/** Split into fixed-size chunks for real-time progressive checking. */
+export function chunkEmails<T>(items: readonly T[], size = 25): T[][] {
+  const chunks: T[][] = [];
+  for (let i = 0; i < items.length; i += size) chunks.push(items.slice(i, i + size));
+  return chunks;
+}
+
+export type StatusFilter = "all" | EmailCheckStatus | AccountStatus;
+
+export function filterByStatus(
+  results: readonly EmailCheckResult[],
+  filter: StatusFilter,
+): EmailCheckResult[] {
+  if (filter === "all") return [...results];
+  return results.filter(
+    (r) => r.status === filter || r.accountStatus === filter,
+  );
 }
