@@ -64,6 +64,9 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const gutterRef = useRef<HTMLDivElement | null>(null);
   const turnstileRef = useRef<HTMLDivElement | null>(null);
+  const resultsRef = useRef<HTMLElement | null>(null);
+  const prevRunningRef = useRef(false);
+  const runEmailsRef = useRef<Set<string>>(new Set());
   const abortRef = useRef<AbortController | null>(null);
   const t = STRINGS[lang];
 
@@ -108,11 +111,41 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
       );
     };
     measure();
+    // Keep gutter aligned when paste/fill scrolls the textarea internally
+    // without firing a scroll event we can rely on.
+    const syncGutter = () => {
+      if (gutterRef.current) gutterRef.current.scrollTop = ta.scrollTop;
+    };
+    syncGutter();
+    requestAnimationFrame(() => requestAnimationFrame(syncGutter));
     const ro = new ResizeObserver(measure);
     ro.observe(ta);
     return () => ro.disconnect();
   }, [rawLines, tab]);
 
+
+  // After a fetch run completes with a code / mailbox, bring the result
+  // (email + OTP + latest mail) into view under the sticky header so the
+  // user never has to scroll hunting for it. Completion only — never on
+  // typing or run start.
+  useEffect(() => {
+    const wasRunning = prevRunningRef.current;
+    prevRunningRef.current = running;
+    if (!wasRunning || running) return;
+    const hasResult = entries.some(
+      (e) =>
+        runEmailsRef.current.has(e.account.email) &&
+        (e.status === "success" || (e.status === "no_code" && (e.result?.messages?.length ?? 0) > 0)),
+    );
+    if (!hasResult) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() => {
+      resultsRef.current?.scrollIntoView({
+        behavior: reduced ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+  }, [running, entries]);
 
   useEffect(() => {
     setShareUrl(window.location.href);
@@ -215,6 +248,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
       if (accounts.length === 0) return;
       const controller = new AbortController();
       abortRef.current = controller;
+      runEmailsRef.current = new Set(accounts.map((a) => a.email));
       setRunning(true);
       setEntries((prev) => {
         const fresh = accounts.map<Entry>((account) => ({ account, status: "queued" }));
@@ -316,8 +350,8 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-28 md:pb-10">
       {/* Sticky header — Design 1 shell, V3 console logo */}
-      <header className="xm-header -mx-4 mb-4 px-4">
-        <div className="mx-auto flex h-[62px] max-w-6xl items-center justify-between gap-3">
+      <header className="xm-header -mx-4 mb-2 px-4 sm:mb-4">
+        <div className="mx-auto flex h-[54px] max-w-6xl sm:h-[62px] items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="xm-mono text-lg font-bold" style={{ color: "var(--xm-primary)" }} aria-hidden>
               &gt;
@@ -363,7 +397,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
             key={item.id}
             type="button"
             onClick={() => setTab(item.id)}
-            className="rounded-full px-4 py-2 text-sm font-bold"
+            className="rounded-full px-4 py-1.5 text-sm font-bold"
             style={
               tab === item.id
                 ? { background: "var(--xm-primary)", color: "var(--xm-primary-ink)" }
@@ -378,8 +412,8 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
       {tab === "home" && (
         <>
           {/* Hero — keyword H1 for search, tool right below it */}
-          <section className="xm-appear mb-4 px-1 pt-2 text-center">
-            <h1 className="mx-auto max-w-3xl text-[19px] font-extrabold leading-[1.35] tracking-tight sm:text-[24px]">
+          <section className="xm-appear mb-2.5 px-1 text-center sm:mb-4 sm:pt-2">
+            <h1 className="mx-auto max-w-3xl text-[17px] font-extrabold leading-[1.3] tracking-tight sm:text-[24px]">
               {t.heroTitle}
             </h1>
           </section>
@@ -395,8 +429,8 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
                 {lineCount}/50
               </span>
             </div>
-            <div className="p-4 sm:p-6">
-            <div className="mb-2 flex items-center justify-between gap-3">
+            <div className="p-3 sm:p-6">
+            <div className="mb-1.5 flex items-center justify-between gap-3">
               <h2 className="xm-mono text-xs font-bold uppercase tracking-[0.06em]" style={{ color: "var(--xm-muted)" }}>
                 {t.accountLines}
               </h2>
@@ -428,14 +462,14 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
                 onScroll={(e) => {
                   if (gutterRef.current) gutterRef.current.scrollTop = e.currentTarget.scrollTop;
                 }}
-                rows={6}
+                rows={4}
                 spellCheck={false}
                 autoComplete="off"
                 placeholder={"email|refresh_token|client_id\nemail|refresh_token|client_id"}
                 aria-label={t.pasteTitle}
               />
             </div>
-            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               <button type="button" onClick={pasteFromClipboard} className="xm-sm-btn">
                 📋 {t.paste}
               </button>
@@ -451,16 +485,14 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
                 🔒 {t.formatLegacy}
               </span>
             </div>
-            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs md:hidden" style={{ color: "var(--xm-muted)" }}>
-              <span>
-                {t.formatNew}: <code className="font-mono">email|refresh_token|client_id</code>
-              </span>
-              <span>🔒 {t.formatLegacy}</span>
-            </div>
+            <p className="mt-1.5 truncate text-[11px] md:hidden" style={{ color: "var(--xm-muted)" }}>
+              {t.formatNew}: <code className="font-mono">email|refresh_token|client_id</code>
+              {" · "}🔒 {t.formatLegacy}
+            </p>
 
             {parsed.passwordDroppedCount > 0 && (
               <p
-                className="mt-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold"
+                className="mt-2 truncate rounded-xl px-3 py-2 text-xs font-semibold"
                 style={{ background: "var(--xm-warn-bg)", color: "var(--xm-warn-ink)" }}
                 role="status"
               >
@@ -469,8 +501,8 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
             )}
 
             {parsed.accounts.length > 0 && (
-              <div className="mt-3">
-                <p className="text-sm font-semibold">
+              <div className="mt-2 flex items-center gap-2 overflow-hidden">
+                <p className="shrink-0 text-[13px] font-semibold">
                   ✓ {parsed.accounts.length} {t.accountsReady}
                   {parsed.duplicates > 0 && (
                     <span style={{ color: "var(--xm-muted)" }}>
@@ -479,26 +511,26 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
                     </span>
                   )}
                 </p>
-                <ul className="mt-1.5 flex flex-wrap gap-1.5">
-                  {parsed.accounts.slice(0, 12).map((a) => (
-                    <li key={a.email} className="xm-chip px-2.5 py-1 text-xs">
+                <ul className="flex min-w-0 gap-1.5 overflow-hidden">
+                  {parsed.accounts.slice(0, 3).map((a) => (
+                    <li key={a.email} className="xm-chip truncate px-2.5 py-1 text-xs">
                       {maskEmail(a.email)}
                     </li>
                   ))}
-                  {parsed.accounts.length > 12 && (
-                    <li className="xm-chip px-2.5 py-1 text-xs">+{parsed.accounts.length - 12}</li>
+                  {parsed.accounts.length > 3 && (
+                    <li className="xm-chip px-2.5 py-1 text-xs">+{parsed.accounts.length - 3}</li>
                   )}
                 </ul>
               </div>
             )}
 
             {parsed.errors.length > 0 && (
-              <p className="mt-2 text-sm font-semibold" style={{ color: "var(--xm-danger)" }}>
+              <p className="mt-1.5 truncate text-[13px] font-semibold" style={{ color: "var(--xm-danger)" }}>
                 {t.invalidLines}: {parsed.errors.map((e) => `#${e.line}`).join(", ")}
               </p>
             )}
 
-            <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-sm font-medium">
+            <label className="mt-2.5 flex cursor-pointer items-center gap-2.5 text-[13px] font-medium sm:mt-4 sm:text-sm">
               <input
                 type="checkbox"
                 checked={waitForCode}
@@ -509,7 +541,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
             </label>
 
             {turnstileSiteKey && (
-              <div className="mt-4">
+              <div className="mt-3">
                 <p className="mb-2 text-sm font-semibold">
                   {humanVerified ? t.humanVerified : t.humanCheck}
                 </p>
@@ -517,12 +549,12 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
               </div>
             )}
 
-            <div className="mt-4 flex gap-2.5">
+            <div className="mt-2.5 flex gap-2.5 sm:mt-4">
               <button
                 type="button"
                 disabled={running || parsed.accounts.length === 0 || (Boolean(turnstileSiteKey) && !humanVerified)}
                 onClick={() => runAccounts(parsed.accounts)}
-                className="xm-btn-primary flex-1 !rounded-2xl py-4 text-lg"
+                className="xm-btn-primary flex-1 !rounded-2xl py-3 text-base sm:py-4 sm:text-lg"
               >
                 ⚡ {running ? t.fetching : t.getCodes}
               </button>
@@ -539,7 +571,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
             </div>
 
             {running && entries.length > 0 && (
-              <div className="mt-4" role="status" aria-live="polite">
+              <div className="mt-3" role="status" aria-live="polite">
                 <div className="mb-1.5 flex justify-between text-xs font-semibold" style={{ color: "var(--xm-muted)" }}>
                   <span>{t.fetching}</span>
                   <span>
@@ -561,8 +593,8 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
           </section>
 
           {/* Results */}
-          <section className="mt-5">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <section ref={resultsRef} className="mt-4 scroll-mt-[62px] sm:scroll-mt-[70px]">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-bold">{t.results}</h2>
               {!running && failed.length > 0 && (
                 <div className="flex gap-2">
@@ -590,7 +622,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
             </div>
 
             {entries.length === 0 ? (
-              <p className="xm-card px-4 py-8 text-center text-sm" style={{ color: "var(--xm-muted)" }}>
+              <p className="xm-card px-4 py-5 text-center text-sm" style={{ color: "var(--xm-muted)" }}>
                 {t.noResults}
               </p>
             ) : (
@@ -969,7 +1001,7 @@ function ResultTile({
   const isBusy = status === "queued" || status === "running";
 
   return (
-    <article className="xm-card xm-appear min-w-0 p-4">
+    <article className="xm-card xm-appear min-w-0 p-3.5">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
           <span
@@ -997,10 +1029,10 @@ function ResultTile({
 
       {isSuccess ? (
         <>
-          <p className="xm-code mt-2 text-[34px] font-extrabold leading-none" style={{ color: "var(--xm-primary)" }}>
+          <p className="xm-code mt-1.5 text-[32px] font-extrabold leading-none" style={{ color: "var(--xm-primary)" }}>
             {result.code}
           </p>
-          <p className="mt-2 truncate text-xs" style={{ color: "var(--xm-muted)" }}>
+          <p className="mt-1.5 truncate text-xs" style={{ color: "var(--xm-muted)" }}>
             {result.sender} · {timeAgo(result.receivedAt, t)} · {result.source === "junk" ? t.junk : t.inbox}
             {result.confidence ? ` · ${t.confidence[result.confidence]}` : ""}
           </p>
@@ -1014,8 +1046,8 @@ function ResultTile({
               {t.otherCodes}: <span className="xm-code">{result.otherCodes.join(" · ")}</span>
             </p>
           )}
-          <div className="mt-3 flex gap-2">
-            <button type="button" onClick={onCopy} className="xm-chip px-4 py-2 text-sm">
+          <div className="mt-2.5 flex gap-2">
+            <button type="button" onClick={onCopy} className="xm-chip px-4 py-1.5 text-sm">
               {copied ? `✓ ${t.copied}` : `⧉ ${t.copy}`}
             </button>
             <button
@@ -1082,12 +1114,12 @@ function MailboxList({
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <div className="mt-3">
+    <div className="mt-2.5">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-bold"
+        className="flex w-full items-center justify-between rounded-xl px-3.5 py-2 text-sm font-bold"
         style={{ background: "var(--xm-bg)", color: "var(--xm-ink)", border: "1px solid var(--xm-border)" }}
       >
         <span>
@@ -1097,7 +1129,7 @@ function MailboxList({
       </button>
 
       {open && (
-        <ul className="mt-2 space-y-2">
+        <ul className="mt-1.5 space-y-1.5">
           {messages.map((m, i) => {
             const expanded = openIndex === i;
             return (
@@ -1110,7 +1142,7 @@ function MailboxList({
                   type="button"
                   onClick={() => setOpenIndex(expanded ? null : i)}
                   aria-expanded={expanded}
-                  className="w-full px-3.5 py-2.5 text-left"
+                  className="w-full px-3.5 py-2 text-left"
                 >
                   <span className="flex items-center gap-2">
                     <span className="min-w-0 flex-1 truncate text-sm font-semibold">

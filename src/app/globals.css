@@ -201,7 +201,7 @@ summary:focus-visible {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 11px 14px;
+  padding: 8px 14px;
   border-bottom: 1px solid var(--xm-border);
   background: var(--xm-surface2);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -220,6 +220,7 @@ summary:focus-visible {
 
 .xm-editor {
   display: flex;
+  height: 108px;
   border: 1.5px solid var(--xm-border);
   border-radius: 12px;
   background: var(--xm-bg);
@@ -240,7 +241,7 @@ summary:focus-visible {
   font-size: 12.5px;
   line-height: 22px;
   color: var(--xm-muted);
-  padding: 10px 0;
+  padding: 8px 0;
   text-align: right;
   user-select: none;
 }
@@ -262,8 +263,8 @@ summary:focus-visible {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12.5px;
   line-height: 22px;
-  padding: 10px 12px;
-  resize: vertical;
+  padding: 8px 12px;
+  resize: none;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   word-break: break-all;
@@ -291,7 +292,7 @@ summary:focus-visible {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--xm-bg) 82%, transparent);
+  background: color-mix(in srgb, var(--xm-bg) 94%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--xm-border);
@@ -330,4 +331,9 @@ summary:focus-visible {
   .xm-pulse, .xm-appear, .xm-cursor-blink { animation: none; }
   .xm-btn-primary, .xm-info { transition: none; }
   .xm-info:hover { transform: none; }
+}
+
+@media (min-width: 640px) {
+  .xm-editor { height: 152px; }
+  .xm-console-bar { padding: 11px 14px; }
 }
