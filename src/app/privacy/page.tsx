@@ -18,7 +18,7 @@ export default function PrivacyPage() {
         sections: [
           {
             heading: "যা process করা হয়",
-            body: "আপনি যে account line paste করেন (email, refresh token, client ID), সেটা শুধু ওই মুহূর্তে Microsoft-এর অফিসিয়াল Graph API বা IMAP-এ পাঠানো হয় verification code আনার জন্য। সাম্প্রতিক mail-এর তালিকা ও পুরো লেখা শুধু line দেওয়া ব্যক্তিকেই (আপনাকে) দেখানো হয় — কোথাও সংরক্ষণ বা log করা হয় না।",
+            body: "আপনি যে account line paste করেন (email, refresh token, client ID), সেটা শুধু ওই মুহূর্তে Microsoft-এর কাছে পাঠানো হয় verification code আনার জন্য। সাম্প্রতিক mail-এর তালিকা ও পুরো লেখা শুধু line দেওয়া ব্যক্তিকেই (আপনাকে) দেখানো হয় — কোথাও সংরক্ষণ বা log করা হয় না।",
           },
           {
             heading: "যা কখনো সংরক্ষণ করা হয় না",
@@ -42,8 +42,16 @@ export default function PrivacyPage() {
             body: "Site owner analytics চালু করলে (Google Analytics বা Plausible) শুধু page view-এর মতো সাধারণ পরিসংখ্যান দেখা হয়। আপনার paste করা line, token বা code কখনো analytics-এ যায় না।",
           },
           {
+            heading: "অন্যান্য tool (2FA, Temp Mail, FB UID)",
+            bullets: [
+              "2FA Generator: secret key শুধু আপনার browser-এর memory-তে থাকে, server-এ কখনো পাঠানো বা সংরক্ষণ করা হয় না; page refresh করলেই মুছে যায়।",
+              "Temp Mail: mailbox একটি তৃতীয় পক্ষের disposable mail service সরবরাহ করে — ওই address-এ আসা mail তাদের server দিয়ে যায় এবং প্রায় ১ ঘণ্টা পর মুছে যায়। গুরুত্বপূর্ণ account-এর জন্য ব্যবহার করবেন না। আমাদের server mail সংরক্ষণ করে না।",
+              "FB UID Check: link থেকে UID বের করা সম্পূর্ণ আপনার browser-এ হয়; Facebook-এ login বা কোনো data পাঠানো হয় না।",
+            ],
+          },
+          {
             heading: "Microsoft-এর সাথে সম্পর্ক",
-            body: "XolveMail Microsoft, Outlook বা Hotmail-এর সাথে যুক্ত নয় এবং তাদের অনুমোদিতও নয়। Mail পড়া হয় Microsoft Graph API দিয়ে, আপনার দেওয়া token-এর নিজের client ID ব্যবহার করে।",
+            body: "XolveMail Microsoft, Outlook বা Hotmail-এর সাথে যুক্ত নয় এবং তাদের অনুমোদিতও নয়। Mail পড়া হয় Microsoft-এর অফিসিয়াল পদ্ধতিতে।",
           },
           {
             heading: "আপনার দায়িত্ব",
@@ -58,7 +66,7 @@ export default function PrivacyPage() {
         sections: [
           {
             heading: "What is processed",
-            body: "The account line you paste (email, refresh token, client ID) is sent only at that moment to Microsoft's official Graph API or IMAP to fetch the verification code. The recent mail list and full mail text are shown only to the person who supplied the line (you) — they are never stored or logged.",
+            body: "The account line you paste (email, refresh token, client ID) is sent only at that moment to Microsoft to fetch the verification code. The recent mail list and full mail text are shown only to the person who supplied the line (you) — they are never stored or logged.",
           },
           {
             heading: "What is never stored",
@@ -82,8 +90,16 @@ export default function PrivacyPage() {
             body: "If the site owner enables analytics (Google Analytics or Plausible), only general statistics like page views are measured. Your pasted lines, tokens and codes never go to analytics.",
           },
           {
+            heading: "Other tools (2FA, Temp Mail, FB UID)",
+            bullets: [
+              "2FA Generator: your secret key stays only in your browser memory, is never sent to or stored on the server, and is gone on page refresh.",
+              "Temp Mail: the mailbox is provided by a third-party disposable mail service — mail to that address passes through their servers and is deleted after about 1 hour. Do not use it for important accounts. Our server does not store the mail.",
+              "FB UID Check: UID extraction happens entirely in your browser; no Facebook login and no data is sent anywhere.",
+            ],
+          },
+          {
             heading: "Relationship with Microsoft",
-            body: "XolveMail is not affiliated with or endorsed by Microsoft, Outlook or Hotmail. Mail is read through the Microsoft Graph API using the client ID that belongs to your token.",
+            body: "XolveMail is not affiliated with or endorsed by Microsoft, Outlook or Hotmail. Mail is read through Microsoft's official method.",
           },
           {
             heading: "Your responsibility",

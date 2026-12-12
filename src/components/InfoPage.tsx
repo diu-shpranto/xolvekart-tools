@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { STRINGS, type Lang } from "@/lib/i18n";
+import { usePrefs } from "@/lib/use-prefs";
 
 export interface InfoSection {
   heading: string;
@@ -19,27 +20,11 @@ export interface InfoContent {
 
 /** Shared shell for /privacy, /terms, /docs with BN/EN toggle. */
 export default function InfoPage({ bn, en }: { bn: InfoContent; en: InfoContent }) {
-  const [lang, setLang] = useState<Lang>("bn");
-  const [dark, setDark] = useState(false);
+  const { lang, dark, setLang, setDark } = usePrefs();
   const t = STRINGS[lang];
   const content = lang === "bn" ? bn : en;
 
-  useEffect(() => {
-    try {
-      const prefs = JSON.parse(localStorage.getItem("xolvemail_prefs_v1") ?? "{}") as {
-        lang?: Lang;
-        dark?: boolean;
-      };
-      if (prefs.lang) setLang(prefs.lang);
-      if (prefs.dark) setDark(true);
-    } catch {
-      /* ignore */
-    }
-  }, []);
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark);
-  }, [dark]);
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 pb-14">
@@ -125,7 +110,6 @@ export default function InfoPage({ bn, en }: { bn: InfoContent; en: InfoContent 
         <nav className="mb-2 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm font-semibold" aria-label="Footer">
           <Link href="/privacy">{t.privacy}</Link>
           <Link href="/terms">{t.terms}</Link>
-          <Link href="/docs">{t.apiDocs}</Link>
         </nav>
         <p className="mx-auto max-w-md text-xs leading-relaxed" style={{ color: "var(--xm-muted)" }}>
           © {new Date().getFullYear()} XolveMail · {t.footerNote}

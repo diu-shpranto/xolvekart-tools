@@ -17,7 +17,7 @@ export default function TermsPage() {
         sections: [
           {
             heading: "সেবাটা কী",
-            body: "XolveMail একটি ফ্রি public tool, যা আপনার দেওয়া refresh token ব্যবহার করে Microsoft Graph API দিয়ে Hotmail/Outlook/Live mailbox থেকে verification code এনে দেয়। কোনো login বা payment লাগে না।",
+            body: "XolveMail একটি ফ্রি public tool, যা আপনার দেওয়া account line ব্যবহার করে Hotmail/Outlook/Live mailbox থেকে verification code এনে দেয়। কোনো login বা payment লাগে না।",
           },
           {
             heading: "শুধু অনুমতিপ্রাপ্ত mailbox",
@@ -36,6 +36,10 @@ export default function TermsPage() {
             body: "সেবাটি \u201cas is\u201d দেওয়া হয়। Token expired হলে, Microsoft service বন্ধ থাকলে বা code না এলে XolveMail দায়ী নয়। গুরুত্বপূর্ণ account-এর জন্য অফিসিয়াল Outlook app/web ব্যবহার করাই ভালো।",
           },
           {
+            heading: "অন্যান্য tool",
+            body: "Temp Mail একটি তৃতীয় পক্ষের disposable mail service দিয়ে চলে (mail প্রায় ১ ঘণ্টা থাকে) — গুরুত্বপূর্ণ account-এ ব্যবহার করবেন না। 2FA secret ও FB UID যাচাই সম্পূর্ণ আপনার browser-এ হয়।",
+          },
+          {
             heading: "Microsoft-এর সাথে সম্পর্ক",
             body: "XolveMail Microsoft Corporation-এর পণ্য নয় এবং তাদের সাথে যুক্ত বা অনুমোদিত নয়। Outlook, Hotmail ও Microsoft নামগুলো তাদের নিজ নিজ মালিকের trademark।",
           },
@@ -51,7 +55,7 @@ export default function TermsPage() {
         sections: [
           {
             heading: "What the service is",
-            body: "XolveMail is a free public tool that uses the refresh token you provide to fetch verification codes from Hotmail/Outlook/Live mailboxes through the Microsoft Graph API. No login or payment is required.",
+            body: "XolveMail is a free public tool that uses the account line you provide to fetch verification codes from Hotmail/Outlook/Live mailboxes. No login or payment is required.",
           },
           {
             heading: "Authorized mailboxes only",
@@ -68,6 +72,10 @@ export default function TermsPage() {
           {
             heading: "No guarantees",
             body: "The service is provided \u201cas is\u201d. XolveMail is not responsible for expired tokens, Microsoft outages, or codes that do not arrive. For important accounts, prefer the official Outlook app/web.",
+          },
+          {
+            heading: "Other tools",
+            body: "Temp Mail runs through a third-party disposable mail service (mail lasts about 1 hour) — do not use it for important accounts. 2FA secrets and FB UID checks happen entirely in your browser.",
           },
           {
             heading: "Relationship with Microsoft",

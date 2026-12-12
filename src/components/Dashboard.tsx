@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { STRINGS, type Lang } from "@/lib/i18n";
+import { usePrefs } from "@/lib/use-prefs";
 import { buildFetchPayload, maskEmail, parseCredentialLines, type ParsedAccount } from "@/lib/parser";
+import { sortResultEntries } from "@/lib/result-sort";
+import { filterMessages } from "@/lib/mail-search";
 import type { FetchResult, FetchStatus, MailboxMessage } from "@/lib/types";
 
 type Tab = "home" | "history" | "accounts" | "settings";
@@ -24,7 +27,6 @@ interface HistoryItem {
 }
 
 const HISTORY_KEY = "xolvemail_history_v1";
-const PREFS_KEY = "xolvemail_prefs_v1";
 const CONCURRENCY = 4;
 
 function timeAgo(iso: string | undefined, t: (typeof STRINGS)["bn"]): string {
@@ -48,8 +50,7 @@ declare global {
 }
 
 export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
-  const [lang, setLang] = useState<Lang>("bn");
-  const [dark, setDark] = useState(false);
+  const { lang, dark, setLang, setDark } = usePrefs();
   const [tab, setTab] = useState<Tab>("home");
   const [text, setText] = useState("");
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -181,15 +182,9 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
     document.head.appendChild(script);
   }, [turnstileSiteKey]);
 
-  // Load prefs + history once.
+  // Load history once (lang/theme handled by usePrefs).
   useEffect(() => {
     try {
-      const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}") as {
-        lang?: Lang;
-        dark?: boolean;
-      };
-      if (prefs.lang) setLang(prefs.lang);
-      if (prefs.dark) setDark(true);
       const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "[]") as HistoryItem[];
       if (Array.isArray(hist)) setHistory(hist.slice(0, 200));
     } catch {
@@ -197,14 +192,6 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
     }
   }, []);
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark);
-    try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify({ lang, dark }));
-    } catch {
-      /* ignore */
-    }
-  }, [lang, dark]);
 
   const pushHistory = useCallback((item: HistoryItem) => {
     setHistory((prev) => {
@@ -312,6 +299,9 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
     }
   }
 
+  // Display-only order: success, then no_code, then errors/other (stable).
+  // `entries` itself stays in run order for retry/copy-failed.
+  const sortedEntries = useMemo(() => sortResultEntries(entries), [entries]);
   const failed = entries.filter((e) => e.status !== "success" && e.status !== "queued" && e.status !== "running");
   const doneCount = entries.filter((e) => e.status !== "queued" && e.status !== "running").length;
 
@@ -376,9 +366,6 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Link href="/docs" className="xm-sm-btn hidden sm:block">
-              {t.apiDocs}
-            </Link>
             <button
               type="button"
               onClick={() => setLang(lang === "bn" ? "en" : "bn")}
@@ -654,7 +641,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
               </p>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
-                {entries.map((entry) => (
+                {sortedEntries.map((entry) => (
                   <ResultTile
                     key={entry.account.email}
                     entry={entry}
@@ -753,16 +740,20 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
           <section className="mt-6">
             <h2 className="mb-4 text-[22px] font-extrabold tracking-tight sm:text-2xl">{t.relatedTitle}</h2>
             <div className="grid gap-3 sm:grid-cols-3">
-              {["Temp Mail", "2FA Generator", "FB UID Check"].map((name) => (
-                <article key={name} className="xm-card xm-info p-5 text-center" aria-disabled="true">
-                  <p className="text-sm font-bold">{name}</p>
-                  <p
-                    className="mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold"
-                    style={{ background: "var(--xm-soft)", color: "var(--xm-primary)" }}
-                  >
-                    {t.comingSoon}
+              {[
+                { name: "Temp Mail", href: "/temp-mail", desc: t.toolTempMailDesc },
+                { name: "2FA Generator", href: "/2fa", desc: t.tool2faDesc },
+                { name: "FB UID Check", href: "/fb-uid", desc: t.toolFbUidDesc },
+              ].map((tool) => (
+                <Link key={tool.href} href={tool.href} className="xm-card xm-info block p-5 text-center">
+                  <p className="text-sm font-bold">{tool.name}</p>
+                  <p className="mt-1.5 text-xs leading-relaxed" style={{ color: "var(--xm-muted)" }}>
+                    {tool.desc}
                   </p>
-                </article>
+                  <p className="mt-2 text-xs font-bold" style={{ color: "var(--xm-primary)" }}>
+                    {t.openTool}
+                  </p>
+                </Link>
               ))}
             </div>
           </section>
@@ -907,7 +898,6 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
             <div className="flex flex-wrap gap-2">
               <Link href="/privacy" className="xm-chip px-4 py-2 text-sm">{t.privacy}</Link>
               <Link href="/terms" className="xm-chip px-4 py-2 text-sm">{t.terms}</Link>
-              <Link href="/docs" className="xm-chip px-4 py-2 text-sm">{t.apiDocs}</Link>
             </div>
           </div>
         </section>
@@ -917,9 +907,15 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
         <nav className="mb-2 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm font-semibold" aria-label="Footer">
           <Link href="/privacy">{t.privacy}</Link>
           <Link href="/terms">{t.terms}</Link>
-          <Link href="/docs">{t.apiDocs}</Link>
         </nav>
-        <p className="mx-auto max-w-md text-xs leading-relaxed" style={{ color: "var(--xm-muted)" }}>
+        <p className="text-sm font-bold">
+          XolveMail — A{" "}
+          <a href="https://xolvekart.netlify.app" target="_blank" rel="noopener noreferrer" style={{ color: "var(--xm-primary)" }}>
+            XolveKart
+          </a>{" "}
+          Tool
+        </p>
+        <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed" style={{ color: "var(--xm-muted)" }}>
           © {new Date().getFullYear()} XolveMail · {t.footerNote}
         </p>
       </footer>
@@ -1139,6 +1135,14 @@ function MailboxList({
 }) {
   const [open, setOpen] = useState(true);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [query, setQuery] = useState("");
+  const filtered = useMemo(() => filterMessages(messages, query), [messages, query]);
+
+  // A fresh mailbox for this tile should not stay hidden behind an old query.
+  useEffect(() => {
+    setQuery("");
+    setOpenIndex(null);
+  }, [messages]);
 
   return (
     <div className="mt-2.5">
@@ -1156,8 +1160,61 @@ function MailboxList({
       </button>
 
       {open && (
+        <>
+          <div className="mt-1.5 flex items-center gap-2">
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setOpenIndex(null);
+              }}
+              placeholder={t.mailSearchPlaceholder}
+              aria-label={t.mailSearchPlaceholder}
+              autoComplete="off"
+              className="min-w-0 flex-1 rounded-xl px-3.5 py-2 text-sm outline-none"
+              style={{
+                background: "var(--xm-bg)",
+                color: "var(--xm-ink)",
+                border: "1px solid var(--xm-border)",
+              }}
+            />
+            <span
+              className="xm-mono shrink-0 text-xs font-semibold"
+              style={{ color: "var(--xm-muted)" }}
+              aria-live="polite"
+            >
+              {filtered.length}/{messages.length}
+            </span>
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setOpenIndex(null);
+                }}
+                className="xm-chip shrink-0 px-2.5 py-1 text-xs"
+                aria-label={t.clear}
+              >
+                ✕ {t.clear}
+              </button>
+            )}
+          </div>
+          {filtered.length === 0 ? (
+            <p
+              className="mt-1.5 rounded-xl px-3.5 py-3 text-center text-sm"
+              style={{
+                color: "var(--xm-muted)",
+                border: "1px solid var(--xm-border)",
+                background: "var(--xm-surface)",
+              }}
+              role="status"
+            >
+              {t.mailSearchEmpty}
+            </p>
+          ) : (
         <ul className="mt-1.5 space-y-1.5">
-          {messages.map((m, i) => {
+          {filtered.map((m, i) => {
             const expanded = openIndex === i;
             return (
               <li
@@ -1219,6 +1276,8 @@ function MailboxList({
             );
           })}
         </ul>
+          )}
+        </>
       )}
     </div>
   );

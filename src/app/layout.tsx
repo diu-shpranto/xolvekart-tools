@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Hind_Siliguri, Inter } from "next/font/google";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
+import PwaInstall from "@/components/PwaInstall";
 import "./globals.css";
 
 const base = siteUrl();
@@ -31,9 +32,18 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+  },
+  appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "default" },
   openGraph: {
     type: "website",
-    siteName: SITE_NAME,
+    siteName: "XolveMail — A XolveKart Tool",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     url: base,
@@ -58,8 +68,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const plausibleDomain = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN;
   return (
     <html lang="bn" suppressHydrationWarning className={`${hindSiliguri.variable} ${inter.variable}`}>
+      <head>
+        {/* Apply stored theme/lang before first paint — refresh never flashes or auto-changes. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var p=JSON.parse(localStorage.getItem("xolvemail_prefs_v1")||"{}");var d=typeof p.dark==="boolean"?p.dark:window.matchMedia("(prefers-color-scheme: dark)").matches;if(d)document.documentElement.classList.add("dark");if(p.lang)document.documentElement.lang=p.lang;}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body>
         {children}
+        <PwaInstall />
         {gaId && (
           <>
             <Script

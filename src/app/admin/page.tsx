@@ -84,7 +84,6 @@ export default async function AdminPage() {
         </ul>
         <div className="mt-4 flex flex-wrap gap-2">
           <Link href="/" className="xm-chip px-4 py-2 text-sm">Public tool</Link>
-          <Link href="/docs" className="xm-chip px-4 py-2 text-sm">API Docs</Link>
           <Link href="/privacy" className="xm-chip px-4 py-2 text-sm">Privacy</Link>
           <Link href="/terms" className="xm-chip px-4 py-2 text-sm">Terms</Link>
         </div>
