@@ -495,8 +495,9 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
               </span>
             </div>
             <p className="mt-1.5 truncate text-[11px] md:hidden" style={{ color: "var(--xm-muted)" }}>
-              {t.formatNew}: <code className="font-mono">email|refresh_token|client_id</code>
-              {" · "}🔒 {t.formatLegacy}
+              <code className="font-mono">email|token|client_id</code>
+              {" · "}
+              {t.formatLegacy}
             </p>
 
             {parsed.passwordDroppedCount > 0 && (
