@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { STRINGS, type Lang } from "@/lib/i18n";
 import { maskEmail, parseCredentialLines, type ParsedAccount } from "@/lib/parser";
-import type { FetchResult, FetchStatus } from "@/lib/types";
+import type { FetchResult, FetchStatus, MailboxMessage } from "@/lib/types";
 
 type Tab = "home" | "history" | "accounts" | "settings";
 type EntryStatus = FetchStatus | "queued" | "running" | "cancelled";
@@ -1049,7 +1049,7 @@ function ResultTile({
   const isBusy = status === "queued" || status === "running";
 
   return (
-    <article className="xm-card xm-appear p-4">
+    <article className="xm-card xm-appear min-w-0 p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
           <span
@@ -1107,6 +1107,9 @@ function ResultTile({
               {t.preview}
             </button>
           </div>
+          {result.messages && result.messages.length > 0 && (
+            <MailboxList messages={result.messages} t={t} />
+          )}
         </>
       ) : (
         <div className="mt-2">
@@ -1136,10 +1139,108 @@ function ResultTile({
                   {t.preview}
                 </button>
               )}
+              {result?.messages && result.messages.length > 0 && (
+                <MailboxList messages={result.messages} t={t} />
+              )}
             </>
           )}
         </div>
       )}
     </article>
+  );
+}
+
+/** Expandable mailbox: all recent mails, tap one for the full text body. */
+function MailboxList({
+  messages,
+  t,
+}: {
+  messages: MailboxMessage[];
+  t: (typeof STRINGS)["bn"];
+}) {
+  const [open, setOpen] = useState(false);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  return (
+    <div className="mt-3">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-bold"
+        style={{ background: "var(--xm-bg)", color: "var(--xm-ink)", border: "1px solid var(--xm-border)" }}
+      >
+        <span>
+          ✉ {t.allMail} ({messages.length})
+        </span>
+        <span aria-hidden>{open ? "▴" : "▾"}</span>
+      </button>
+
+      {open && (
+        <ul className="mt-2 space-y-2">
+          {messages.map((m, i) => {
+            const expanded = openIndex === i;
+            return (
+              <li
+                key={`${m.receivedAt}-${i}`}
+                className="overflow-hidden rounded-xl"
+                style={{ border: "1px solid var(--xm-border)", background: "var(--xm-surface)" }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenIndex(expanded ? null : i)}
+                  aria-expanded={expanded}
+                  className="w-full px-3.5 py-2.5 text-left"
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold">
+                      {m.fromName || m.fromAddress || "—"}
+                    </span>
+                    {m.code && (
+                      <span
+                        className="xm-code shrink-0 rounded-full px-2 py-0.5 text-xs font-extrabold"
+                        style={{ background: "var(--xm-glow)", color: "var(--xm-primary)" }}
+                      >
+                        {m.code}
+                      </span>
+                    )}
+                    <span
+                      className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold"
+                      style={{
+                        background: "var(--xm-soft)",
+                        color: m.folder === "junk" ? "var(--xm-danger)" : "var(--xm-muted)",
+                      }}
+                    >
+                      {m.folder === "junk" ? t.junkBadge : t.inboxBadge}
+                    </span>
+                  </span>
+                  <span className="mt-0.5 block truncate text-xs font-medium" title={m.subject}>
+                    {m.subject || "—"}
+                  </span>
+                  <span className="mt-0.5 block truncate text-xs" style={{ color: "var(--xm-muted)" }}>
+                    {timeAgo(m.receivedAt, t)}
+                    {m.preview ? ` · ${m.preview}` : ""}
+                  </span>
+                </button>
+                {expanded && (
+                  <div className="px-3.5 pb-3.5">
+                    <p className="mb-1.5 truncate text-[11px]" style={{ color: "var(--xm-muted)" }}>
+                      {m.fromAddress} · {t.fullMail}
+                    </p>
+                    {/* Sanitized plain text only — never raw HTML */}
+                    <pre
+                      className="max-h-[50dvh] overflow-y-auto whitespace-pre-wrap break-words rounded-xl p-3 font-sans text-sm leading-relaxed"
+                      style={{ background: "var(--xm-bg)", border: "1px solid var(--xm-border)" }}
+                    >
+                      {m.bodyText || m.preview || t.noMailBody}
+                    </pre>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
   );
 }

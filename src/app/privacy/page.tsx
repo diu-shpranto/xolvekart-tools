@@ -18,7 +18,7 @@ export default function PrivacyPage() {
         sections: [
           {
             heading: "যা process করা হয়",
-            body: "আপনি যে account line paste করেন (email, refresh token, client ID), সেটা শুধু ওই মুহূর্তে Microsoft-এর অফিসিয়াল Graph API-তে পাঠানো হয় verification code আনার জন্য। Email-এর subject/preview শুধু code খুঁজতে পড়া হয় এবং ফলাফল আপনার browser-এই দেখানো হয়।",
+            body: "আপনি যে account line paste করেন (email, refresh token, client ID), সেটা শুধু ওই মুহূর্তে Microsoft-এর অফিসিয়াল Graph API বা IMAP-এ পাঠানো হয় verification code আনার জন্য। সাম্প্রতিক mail-এর তালিকা ও পুরো লেখা শুধু line দেওয়া ব্যক্তিকেই (আপনাকে) দেখানো হয় — কোথাও সংরক্ষণ বা log করা হয় না।",
           },
           {
             heading: "যা কখনো সংরক্ষণ করা হয় না",
@@ -58,7 +58,7 @@ export default function PrivacyPage() {
         sections: [
           {
             heading: "What is processed",
-            body: "The account line you paste (email, refresh token, client ID) is sent only at that moment to Microsoft's official Graph API to fetch the verification code. Email subject/preview is read only to find the code, and the result is shown in your browser.",
+            body: "The account line you paste (email, refresh token, client ID) is sent only at that moment to Microsoft's official Graph API or IMAP to fetch the verification code. The recent mail list and full mail text are shown only to the person who supplied the line (you) — they are never stored or logged.",
           },
           {
             heading: "What is never stored",
