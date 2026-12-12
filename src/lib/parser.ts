@@ -7,8 +7,10 @@
  *   email|password|refresh_token|client_id            (legacy)
  *   email|password|refresh_token|client_id|recovery    (legacy)
  *
- * Legacy password fields are DROPPED here, in the browser, before any
- * network call. The returned account objects never contain a password.
+ * Legacy password fields stay ONLY in browser memory (ParsedAccount.password)
+ * so the user can copy email/password separately. The password is never
+ * sent to the API (see buildFetchPayload), never stored, never logged,
+ * and disappears when the pasted text is cleared.
  */
 
 export interface ParsedAccount {
@@ -16,6 +18,9 @@ export interface ParsedAccount {
   refreshToken: string;
   clientId: string;
   line: number;
+  /** Legacy password, browser-memory only for the copy button. Never sent/stored. */
+  password?: string;
+  /** True when the line carried a legacy password (kept in browser only). */
   passwordDropped: boolean;
 }
 
@@ -73,6 +78,7 @@ export function parseCredentialLines(input: string): ParseResult {
     let token = "";
     let clientId = "";
     let passwordDropped = false;
+    let password: string | undefined;
 
     if (parts.length === 3) {
       [email, token, clientId] = parts;
@@ -82,7 +88,8 @@ export function parseCredentialLines(input: string): ParseResult {
       // The client_id is a UUID — its position tells us which format it is.
       if (isClientId(parts[3])) {
         email = parts[0];
-        // parts[1] is the legacy password: dropped here, never stored/sent.
+        // parts[1] is the legacy password: browser memory only, never sent.
+        password = parts[1] || undefined;
         token = parts[2];
         clientId = parts[3];
         passwordDropped = true;
@@ -93,12 +100,13 @@ export function parseCredentialLines(input: string): ParseResult {
         return;
       }
     } else if (parts.length === 5) {
-      // Legacy with recovery email. parts[1] (password) dropped.
+      // Legacy with recovery email. parts[1] = password (browser only).
       if (!isClientId(parts[3])) {
         errors.push({ line, reason: "invalid_client_id" });
         return;
       }
       email = parts[0];
+      password = parts[1] || undefined;
       token = parts[2];
       clientId = parts[3];
       passwordDropped = true;
@@ -127,7 +135,7 @@ export function parseCredentialLines(input: string): ParseResult {
     }
     seen.add(key);
     if (passwordDropped) passwordDroppedCount += 1;
-    accounts.push({ email, refreshToken: token, clientId, line, passwordDropped });
+    accounts.push({ email, refreshToken: token, clientId, line, password, passwordDropped });
   });
 
   return { accounts, errors, duplicates, passwordDroppedCount, totalLines: nonEmpty.length };
@@ -138,4 +146,20 @@ export function maskEmail(email: string): string {
   if (!domain) return "***";
   const head = local.slice(0, 2);
   return `${head}${"*".repeat(Math.max(2, local.length - 2))}@${domain}`;
+}
+
+/**
+ * The ONLY shape sent to /api/fetch. Explicit field pick — the legacy
+ * password (browser-memory copy feature) can never leak into the payload.
+ */
+export function buildFetchPayload(account: ParsedAccount): {
+  email: string;
+  refreshToken: string;
+  clientId: string;
+} {
+  return {
+    email: account.email,
+    refreshToken: account.refreshToken,
+    clientId: account.clientId,
+  };
 }

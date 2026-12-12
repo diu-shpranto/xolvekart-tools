@@ -23,7 +23,7 @@ export default function PrivacyPage() {
           {
             heading: "যা কখনো সংরক্ষণ করা হয় না",
             bullets: [
-              "Password — চাওয়াই হয় না; পুরোনো ফরম্যাটে থাকলে আপনার ব্রাউজারেই মুছে যায়, API-তে পাঠালে reject হয়।",
+              "Password — চাওয়াই হয় না; পুরোনো ফরম্যাটে থাকলে সেটা শুধু আপনার ব্রাউজার tab-এর memory-তে থাকে যাতে আপনি copy করতে পারেন, server-এ কখনো পাঠানো হয় না, আর API-তে password field পাঠালে reject হয়।",
               "Refresh token — database-এ রাখা হয় না, log-এও লেখা হয় না।",
               "Verification code ও email body — কোথাও store করা হয় না।",
               "কোনো user account, profile বা tracking database নেই।",
@@ -63,7 +63,7 @@ export default function PrivacyPage() {
           {
             heading: "What is never stored",
             bullets: [
-              "Passwords — never asked for; in the legacy format they are erased in your browser, and the API rejects any password field.",
+              "Passwords — never asked for; in the legacy format the password stays only in your browser tab memory so you can copy it, is never sent to the server, and the API rejects any password field.",
               "Refresh tokens — not kept in any database and never written to logs.",
               "Verification codes and email bodies — stored nowhere.",
               "No user accounts, profiles or tracking database exist.",

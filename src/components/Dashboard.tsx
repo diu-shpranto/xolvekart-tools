@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { STRINGS, type Lang } from "@/lib/i18n";
-import { maskEmail, parseCredentialLines, type ParsedAccount } from "@/lib/parser";
+import { buildFetchPayload, maskEmail, parseCredentialLines, type ParsedAccount } from "@/lib/parser";
 import type { FetchResult, FetchStatus, MailboxMessage } from "@/lib/types";
 
 type Tab = "home" | "history" | "accounts" | "settings";
@@ -227,11 +227,8 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
       const res = await fetch("/api/fetch", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: account.email,
-          refreshToken: account.refreshToken,
-          clientId: account.clientId,
-        }),
+        // Explicit payload builder: legacy password never leaves the browser.
+        body: JSON.stringify(buildFetchPayload(account)),
         signal,
       });
       const data = (await res.json().catch(() => ({}))) as FetchResult;
@@ -321,11 +318,23 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
   async function copyText(value: string, key: string) {
     try {
       await navigator.clipboard.writeText(value);
-      setCopiedKey(key);
-      setTimeout(() => setCopiedKey(null), 1600);
     } catch {
-      /* clipboard unavailable */
+      // Fallback for browsers without async clipboard permission.
+      const ta = document.createElement("textarea");
+      ta.value = value;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+      } catch {
+        /* clipboard unavailable */
+      }
+      ta.remove();
     }
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 1600);
   }
 
   function shareLink(network: "facebook" | "whatsapp" | "telegram") {
@@ -475,7 +484,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
               </button>
               <button
                 type="button"
-                onClick={() => setText("")}
+                onClick={() => { setText(""); setEntries([]); }}
                 disabled={!text || running}
                 className="xm-sm-btn"
               >
@@ -501,8 +510,8 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
             )}
 
             {parsed.accounts.length > 0 && (
-              <div className="mt-2 flex items-center gap-2 overflow-hidden">
-                <p className="shrink-0 text-[13px] font-semibold">
+              <div className="mt-2">
+                <p className="text-[13px] font-semibold">
                   ✓ {parsed.accounts.length} {t.accountsReady}
                   {parsed.duplicates > 0 && (
                     <span style={{ color: "var(--xm-muted)" }}>
@@ -511,15 +520,32 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
                     </span>
                   )}
                 </p>
-                <ul className="flex min-w-0 gap-1.5 overflow-hidden">
-                  {parsed.accounts.slice(0, 3).map((a) => (
-                    <li key={a.email} className="xm-chip truncate px-2.5 py-1 text-xs">
-                      {maskEmail(a.email)}
+                <ul className="mt-1.5 max-h-[112px] space-y-1.5 overflow-y-auto pr-0.5">
+                  {parsed.accounts.map((a) => (
+                    <li
+                      key={a.email}
+                      className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5"
+                      style={{ background: "var(--xm-bg)", border: "1px solid var(--xm-border)" }}
+                    >
+                      <span className="min-w-0 flex-1 truncate text-xs font-medium">{maskEmail(a.email)}</span>
+                      <button
+                        type="button"
+                        onClick={() => copyText(a.email, `email-${a.email}`)}
+                        className="xm-sm-btn shrink-0 !px-2.5 !py-1 !text-[11px]"
+                      >
+                        {copiedKey === `email-${a.email}` ? `✓ ${t.copied}` : `📋 ${t.copyEmail}`}
+                      </button>
+                      {a.password && (
+                        <button
+                          type="button"
+                          onClick={() => copyText(a.password as string, `pw-${a.email}`)}
+                          className="xm-sm-btn shrink-0 !px-2.5 !py-1 !text-[11px]"
+                        >
+                          {copiedKey === `pw-${a.email}` ? `✓ ${t.copied}` : `🔑 ${t.copyPassword}`}
+                        </button>
+                      )}
                     </li>
                   ))}
-                  {parsed.accounts.length > 3 && (
-                    <li className="xm-chip px-2.5 py-1 text-xs">+{parsed.accounts.length - 3}</li>
-                  )}
                 </ul>
               </div>
             )}

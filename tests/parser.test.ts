@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { maskEmail, parseCredentialLines } from "@/lib/parser";
+import { buildFetchPayload, maskEmail, parseCredentialLines } from "@/lib/parser";
 
 const CLIENT_ID = "123e4567-e89b-12d3-a456-426614174000";
 const TOKEN = "M.C123_FAKE-refresh-token-value-for-tests-only-0123456789";
@@ -15,6 +15,7 @@ describe("parseCredentialLines", () => {
       passwordDropped: false,
     });
     expect(r.passwordDroppedCount).toBe(0);
+    expect(r.accounts[0].password).toBeUndefined();
   });
 
   it("parses new format with recovery email", () => {
@@ -24,24 +25,34 @@ describe("parseCredentialLines", () => {
     expect(r.passwordDroppedCount).toBe(0);
   });
 
-  it("drops the legacy password in the browser (never in the result object)", () => {
+  it("keeps the legacy password in browser memory only, for the copy button", () => {
     const secret = "MySecretPassword123";
     const r = parseCredentialLines(`demo@hotmail.com|${secret}|${TOKEN}|${CLIENT_ID}`);
     expect(r.accounts).toHaveLength(1);
     expect(r.accounts[0].passwordDropped).toBe(true);
     expect(r.passwordDroppedCount).toBe(1);
-    // The password must not exist anywhere in the parsed output that
-    // would be sent to the server.
-    expect(JSON.stringify(r)).not.toContain(secret);
-    expect(r.accounts[0]).not.toHaveProperty("password");
+    expect(r.accounts[0].password).toBe(secret);
   });
 
-  it("drops the legacy password when a recovery email is present", () => {
+  it("keeps the legacy password when a recovery email is present", () => {
     const secret = "AnotherSecret99";
     const r = parseCredentialLines(`demo@live.com|${secret}|${TOKEN}|${CLIENT_ID}|rec@example.com`);
     expect(r.accounts).toHaveLength(1);
     expect(r.passwordDroppedCount).toBe(1);
-    expect(JSON.stringify(r)).not.toContain(secret);
+    expect(r.accounts[0].password).toBe(secret);
+  });
+
+  it("buildFetchPayload never includes the password", () => {
+    const secret = "MySecretPassword123";
+    const r = parseCredentialLines(`demo@hotmail.com|${secret}|${TOKEN}|${CLIENT_ID}`);
+    const payload = buildFetchPayload(r.accounts[0]);
+    expect(payload).toEqual({
+      email: "demo@hotmail.com",
+      refreshToken: TOKEN,
+      clientId: CLIENT_ID,
+    });
+    expect(JSON.stringify(payload)).not.toContain(secret);
+    expect(payload).not.toHaveProperty("password");
   });
 
   it("handles bulk input, dedupes by email, and skips blank lines", () => {
