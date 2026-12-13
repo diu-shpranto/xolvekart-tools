@@ -506,6 +506,13 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
               ) : null}
             </div>
 
+            <p className="mt-2 text-center text-[11px] leading-relaxed" style={{ color: "var(--xm-muted)" }}>
+              {t.ownAccountNotice}{" "}
+              <Link href="/terms" className="font-semibold underline underline-offset-2">
+                {t.terms}
+              </Link>
+            </p>
+
             {parsed.passwordDroppedCount > 0 && (
               <p
                 className="mt-2 truncate rounded-xl px-3 py-2 text-xs font-semibold"
@@ -765,6 +772,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
         <nav className="mb-2 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm font-semibold" aria-label="Footer">
           <Link href="/privacy">{t.privacy}</Link>
           <Link href="/terms">{t.terms}</Link>
+          <a href="mailto:xolvekart@gmail.com?subject=CodeByXolve%20abuse%20report">{t.abuseReport}</a>
         </nav>
         <p className="text-sm font-bold">
           CodeByXolve — by{" "}

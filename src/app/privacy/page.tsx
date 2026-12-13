@@ -40,8 +40,8 @@ export default function PrivacyPage() {
             body: "অপব্যবহার ঠেকাতে IP অনুযায়ী সাময়িক rate limit গণনা server memory-তে থাকে; এটি কোনো স্থায়ী record নয় এবং server restart হলেই মুছে যায়। প্রয়োজনে Cloudflare Turnstile দিয়ে মানুষ যাচাই করা হতে পারে।",
           },
           {
-            heading: "Analytics",
-            body: "Site owner analytics চালু করলে (Google Analytics বা Plausible) শুধু page view-এর মতো সাধারণ পরিসংখ্যান দেখা হয়। আপনার paste করা line, token বা code কখনো analytics-এ যায় না।",
+            heading: "Analytics (Google Analytics)",
+            body: "এই site Google Analytics 4 (GA4) ব্যবহার করে visitor পরিসংখ্যান বোঝার জন্য। GA4 আপনার browser-এ cookie বসায় এবং page view, device/browser ধরন ও মোটামুটি অবস্থানের মতো তথ্য Google-এর কাছে পাঠায়, Google-এর নিজস্ব privacy policy অনুযায়ী। আপনার paste করা account line, token, password বা verification code কখনো analytics-এ পাঠানো হয় না। চাইলে browser setting থেকে cookie বন্ধ বা block করতে পারেন — tool তবু চলবে।",
           },
           {
             heading: "অন্যান্য tool (Temp Mail)",
@@ -56,6 +56,14 @@ export default function PrivacyPage() {
           {
             heading: "আপনার দায়িত্ব",
             body: "শুধু নিজের বা যার অনুমতি আছে এমন mailbox ব্যবহার করুন। অন্যের mailbox-এ অনুমতি ছাড়া ঢোকা আইনত অপরাধ হতে পারে — এর দায় সম্পূর্ণ ব্যবহারকারীর।",
+          },
+          {
+            heading: "শিশুদের জন্য নয়",
+            body: "এই সেবা শিশুদের উদ্দেশ্যে তৈরি নয় এবং আমরা জেনেশুনে শিশুদের তথ্য সংগ্রহ করি না।",
+          },
+          {
+            heading: "যোগাযোগ ও আপনার অধিকার",
+            body: "Privacy নিয়ে প্রশ্ন, তথ্য সংক্রান্ত অনুরোধ বা abuse report-এর জন্য email করুন: xolvekart@gmail.com। আমরা আপনার token/code সংরক্ষণ করি না বলে মুছে দেওয়ার মতো account data আমাদের কাছে থাকে না; analytics cookie আপনি নিজের browser থেকেই মুছতে পারেন।",
           },
         ],
       }}
@@ -86,8 +94,8 @@ export default function PrivacyPage() {
             body: "Temporary per-IP rate-limit counters are kept in server memory to prevent abuse; they are not a permanent record and vanish on restart. Cloudflare Turnstile human checks may be used when enabled.",
           },
           {
-            heading: "Analytics",
-            body: "If the site owner enables analytics (Google Analytics or Plausible), only general statistics like page views are measured. Your pasted lines, tokens and codes never go to analytics.",
+            heading: "Analytics (Google Analytics)",
+            body: "This site uses Google Analytics 4 (GA4) to understand visitor statistics. GA4 sets cookies in your browser and sends data such as page views, device/browser type and approximate location to Google, under Google's own privacy policy. Your pasted account lines, tokens, passwords and verification codes are never sent to analytics. You can block or delete cookies in your browser settings — the tool will still work.",
           },
           {
             heading: "Other tools (Temp Mail)",
@@ -102,6 +110,14 @@ export default function PrivacyPage() {
           {
             heading: "Your responsibility",
             body: "Only use mailboxes you own or are authorized to access. Accessing someone else's mailbox without permission may be illegal — that responsibility is entirely the user's.",
+          },
+          {
+            heading: "Not directed at children",
+            body: "This service is not directed at children, and we do not knowingly collect information from children.",
+          },
+          {
+            heading: "Contact and your rights",
+            body: "For privacy questions, data requests, or abuse reports, email xolvekart@gmail.com. Because we never store your tokens or codes, there is no account data of yours for us to delete; analytics cookies can be removed in your own browser at any time.",
           },
         ],
       }}

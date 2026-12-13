@@ -112,6 +112,7 @@ export default function InfoPage({ bn, en }: { bn: InfoContent; en: InfoContent 
         <nav className="mb-2 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm font-semibold" aria-label="Footer">
           <Link href="/privacy">{t.privacy}</Link>
           <Link href="/terms">{t.terms}</Link>
+          <a href="mailto:xolvekart@gmail.com?subject=CodeByXolve%20abuse%20report">{t.abuseReport}</a>
         </nav>
         <p className="mb-1 text-sm font-bold">
           CodeByXolve — by{" "}
