@@ -40,6 +40,7 @@ export const metadata: Metadata = {
     "আউটলুক ওটিপি কোড",
   ],
   alternates: { canonical: "/" },
+  verification: { google: "flFGSq8AWp82jtI1Zk-ChLG1rZL5Ps9J4Pg_iP7JBlU" },
   robots: { index: true, follow: true },
   manifest: "/manifest.webmanifest",
   icons: {
