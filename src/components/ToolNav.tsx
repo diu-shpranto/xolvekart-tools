@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { STRINGS, type Lang } from "@/lib/i18n";
+import { LogoMark } from "@/components/Logo";
 import {
   ALL_TOOLS_LABEL,
   GROUP_LABELS,
@@ -100,15 +101,7 @@ function GroupHeading({ children }: { children: React.ReactNode }) {
 function BrandLockup({ size = "md" }: { size?: "md" | "lg" }) {
   return (
     <span className="flex min-w-0 items-center gap-2">
-      <span
-        aria-hidden
-        className={`xm-mono flex flex-none items-center justify-center rounded-[10px] font-bold ${
-          size === "lg" ? "h-10 w-10 text-lg" : "h-9 w-9 text-base"
-        }`}
-        style={{ background: "var(--xm-primary)", color: "var(--xm-primary-ink)" }}
-      >
-        &gt;
-      </span>
+      <LogoMark size={size === "lg" ? 40 : 36} />
       <span className="min-w-0 leading-tight">
         <span className={`xm-mono block truncate font-bold ${size === "lg" ? "text-[17px]" : "text-[15px]"}`}>
           CodeBy<span style={{ color: "var(--xm-primary)" }}>Xolve</span>
@@ -134,15 +127,13 @@ function MenuBrandFooter({
       className="mt-2.5 flex items-center justify-between gap-3 border-t px-1 pt-2.5"
       style={{ borderColor: "var(--xm-border)" }}
     >
-      <p className="xm-mono min-w-0 truncate text-[11.5px] font-bold">
-        <span style={{ color: "var(--xm-primary)" }} aria-hidden>
-          &gt;{" "}
-        </span>
-        CodeBy<span style={{ color: "var(--xm-primary)" }}>Xolve</span>
+      <p className="xm-mono flex min-w-0 items-center gap-1.5 truncate text-[11.5px] font-bold">
+        <LogoMark size={20} />
+        <span className="truncate">CodeBy<span style={{ color: "var(--xm-primary)" }}>Xolve</span>
         <span className="font-semibold" style={{ color: "var(--xm-muted)" }}>
           {" "}
           — by XolveKart
-        </span>
+        </span></span>
       </p>
       <Link
         href="/"

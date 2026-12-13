@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { STRINGS, type Lang } from "@/lib/i18n";
+import { LogoMark } from "@/components/Logo";
 
 export default function LoginForm({ configured }: { configured: boolean }) {
   const router = useRouter();
@@ -35,15 +36,9 @@ export default function LoginForm({ configured }: { configured: boolean }) {
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4 py-10">
       <div className="mb-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div
-            className="flex h-11 w-11 items-center justify-center rounded-2xl text-xl"
-            style={{ background: "var(--xm-primary)", color: "var(--xm-primary-ink)" }}
-            aria-hidden
-          >
-            ✉
-          </div>
+          <LogoMark size={44} />
           <div>
-            <h1 className="text-xl font-extrabold leading-tight">CodeByXolve</h1>
+            <h1 className="xm-mono text-xl font-extrabold leading-tight">CodeBy<span style={{ color: "var(--xm-primary)" }}>Xolve</span></h1>
             <p className="text-sm" style={{ color: "var(--xm-muted)" }}>
               {t.tagline}
             </p>

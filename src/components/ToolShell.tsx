@@ -6,6 +6,7 @@ import { STRINGS, type Lang } from "@/lib/i18n";
 import { TOOLS, type LocalizedText, type ToolHref } from "@/lib/tools";
 import { usePrefs } from "@/lib/use-prefs";
 import ToolNav, { MobileBottomNav, SettingsMenu } from "@/components/ToolNav";
+import { LogoMark } from "@/components/Logo";
 
 export interface ToolShellHow {
   title: LocalizedText;
@@ -62,13 +63,7 @@ export default function ToolShell({
       <header className="xm-header -mx-4 mb-2 px-4 lg:-mx-6 lg:mb-3 lg:px-6">
         <div className="mx-auto flex h-[62px] max-w-3xl items-center justify-between gap-3 lg:h-[52px] lg:max-w-6xl">
           <Link href="/" className="flex min-w-0 items-center gap-3">
-            <span
-              className="xm-mono text-lg font-bold"
-              style={{ color: "var(--xm-primary)" }}
-              aria-hidden
-            >
-              &gt;
-            </span>
+            <LogoMark size={38} />
             <span className="min-w-0">
               <span className="xm-mono block truncate text-lg font-bold leading-tight">
                 CodeBy<span style={{ color: "var(--xm-primary)" }}>Xolve</span>{" "}
@@ -204,8 +199,9 @@ export default function ToolShell({
           <Link href="/privacy">{t.privacy}</Link>
           <Link href="/terms">{t.terms}</Link>
         </nav>
-        <p className="text-sm font-bold">
-          CodeByXolve — by{" "}
+        <p className="flex items-center justify-center gap-2 text-sm font-bold">
+          <LogoMark size={24} />
+          <span>CodeBy<span style={{ color: "var(--xm-primary)" }}>Xolve</span> — by{" "}
           <a
             href="https://xolvekart.netlify.app"
             target="_blank"
@@ -213,7 +209,7 @@ export default function ToolShell({
             style={{ color: "var(--xm-primary)" }}
           >
             XolveKart
-          </a>
+          </a></span>
         </p>
         <p
           className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed"

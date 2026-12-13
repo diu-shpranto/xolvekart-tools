@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import ToolNav, { MobileBottomNav, SettingsMenu } from "@/components/ToolNav";
+import { LogoMark } from "@/components/Logo";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { STRINGS, type Lang } from "@/lib/i18n";
 import { usePrefs } from "@/lib/use-prefs";
@@ -223,7 +224,7 @@ export default function TempMail() {
     <main className="mx-auto w-full max-w-3xl px-4 pb-[calc(156px+env(safe-area-inset-bottom))] lg:max-w-6xl lg:pb-14 lg:px-6">
       <header className="xm-header -mx-4 mb-5 px-4 lg:-mx-6 lg:mb-3 lg:px-6"><div className="mx-auto flex h-[62px] max-w-3xl items-center justify-between gap-3 lg:h-[52px] lg:max-w-6xl">
         <Link href="/" className="flex items-center gap-3">
-          <span className="xm-mono text-lg font-bold" style={{ color: "var(--xm-primary)" }} aria-hidden>&gt;</span>
+          <LogoMark size={38} />
           <span>
             <span className="xm-mono block text-lg font-bold leading-tight">
               CodeBy<span style={{ color: "var(--xm-primary)" }}>Xolve</span>{" "}
@@ -410,11 +411,12 @@ export default function TempMail() {
           <Link href="/privacy">{s.privacy}</Link>
           <Link href="/terms">{s.terms}</Link>
         </nav>
-        <p className="mb-1 text-sm font-bold">
-          CodeByXolve — by{" "}
+        <p className="mb-1 flex items-center justify-center gap-2 text-sm font-bold">
+          <LogoMark size={24} />
+          <span>CodeBy<span style={{ color: "var(--xm-primary)" }}>Xolve</span> — by{" "}
           <a href="https://xolvekart.netlify.app" target="_blank" rel="noopener noreferrer" style={{ color: "var(--xm-primary)" }}>
             XolveKart
-          </a>
+          </a></span>
         </p>
         <p className="mx-auto max-w-md text-xs leading-relaxed" style={{ color: "var(--xm-muted)" }}>
           © {new Date().getFullYear()} CodeByXolve · {s.footerNote}

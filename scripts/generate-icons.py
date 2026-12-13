@@ -1,59 +1,75 @@
 #!/usr/bin/env python3
-"""Generate XolveMail PWA icons (green rounded square, white envelope).
+"""Generate CodeByXolve PWA icons — Direction B logo (14 Dec 2026):
+green rounded tile, white keyhole with code dots inside.
+Matches src/components/Logo.tsx and public/icon.svg.
 
 Run: python3 scripts/generate-icons.py
 Outputs: public/icons/icon-192.png, icon-512.png, maskable-512.png
+PNGs are binaries: upload via GitHub web UI, never list in the
+snapshot-push paths manifest.
 """
 from pathlib import Path
 from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parent.parent / "public" / "icons"
 SS = 4  # supersampling factor for antialiasing
-GREEN_TOP = (18, 148, 102)     # lighter #0d7a55-ish
-GREEN_BOTTOM = (7, 93, 64)     # #075d40
+# Diagonal gradient stops from the SVG: #12a06e -> #0d7a55 -> #075d40
+STOPS = [(0.0, (18, 160, 110)), (0.55, (13, 122, 85)), (1.0, (7, 93, 64))]
 WHITE = (255, 255, 255, 255)
+MINT = (143, 245, 200, 255)
 
 
 def gradient(size: int) -> Image.Image:
-    img = Image.new("RGB", (1, size))
+    target = size
+    size = 256
+    img = Image.new("RGB", (size, size))
+    px = img.load()
     for y in range(size):
-        t = y / max(size - 1, 1)
-        img.putpixel((0, y), tuple(
-            round(GREEN_TOP[i] + (GREEN_BOTTOM[i] - GREEN_TOP[i]) * t) for i in range(3)
-        ))
-    return img.resize((size, size))
+        for x in range(size):
+            t = (x + y) / max(2 * (size - 1), 1)
+            for (t0, c0), (t1, c1) in zip(STOPS, STOPS[1:]):
+                if t <= t1:
+                    f = (t - t0) / (t1 - t0)
+                    px[x, y] = tuple(round(c0[i] + (c1[i] - c0[i]) * f) for i in range(3))
+                    break
+    return img.resize((target, target), Image.BILINEAR)
 
 
-def draw_envelope(d: ImageDraw.ImageDraw, size: int, scale: float) -> None:
-    """White envelope outline centred, occupying `scale` of the canvas width."""
-    w = size * scale
-    h = w * 0.72
-    x0, y0 = (size - w) / 2, (size - h) / 2
-    x1, y1 = x0 + w, y0 + h
-    lw = max(2, round(size * 0.045))
-    r = round(size * 0.045)
-    d.rounded_rectangle([x0, y0, x1, y1], radius=r, outline=WHITE, width=lw)
-    # Flap: two diagonals meeting at centre, slightly above middle.
-    cy = y0 + h * 0.52
-    d.line([x0 + lw * 0.6, y0 + lw * 0.6, size / 2, cy], fill=WHITE, width=lw)
-    d.line([x1 - lw * 0.6, y0 + lw * 0.6, size / 2, cy], fill=WHITE, width=lw)
-    # Console underscore under the flap point: small ">_" nod, kept subtle.
-    uy = y0 + h * 0.78
-    uw = w * 0.16
-    d.line([size / 2 - uw / 2, uy, size / 2 + uw / 2, uy], fill=WHITE, width=lw)
+def draw_keyhole(d: ImageDraw.ImageDraw, size: int, scale: float) -> None:
+    """White keyhole + green code dots; coords mirror the SVG (64 viewBox),
+    scaled about the centre so maskable art stays in the safe zone."""
+    def pt(x: float, y: float):
+        return ((32 + (x - 32) * scale) / 64 * size,
+                (32 + (y - 32) * scale) / 64 * size)
+
+    def circle(cx, cy, r, fill):
+        x0, y0 = pt(cx - r, cy - r); x1, y1 = pt(cx + r, cy + r)
+        d.ellipse([x0, y0, x1, y1], fill=fill)
+
+    circle(32, 25, 12.5, WHITE)                       # keyhole head
+    d.polygon([pt(26.5, 33), pt(37.5, 33), pt(39.6, 50), pt(24.4, 50)], fill=WHITE)  # stem
+    x0, y0 = pt(24.4, 47); x1, y1 = pt(39.6, 53)
+    d.rounded_rectangle([x0, y0, x1, y1], radius=(x1 - x0) * 0.17, fill=WHITE)  # rounded foot
+    for cx in (25.5, 32, 38.5):                       # code dots
+        circle(cx, 25, 2.4, (7, 93, 64, 255))
 
 
 def make(size: int, maskable: bool) -> Image.Image:
     s = size * SS
     base = gradient(s).convert("RGBA")
     if not maskable:
+        # Tile inset like the SVG (rect 2..62 of 64, radius 16).
         mask = Image.new("L", (s, s), 0)
+        inset = round(s * 2 / 64)
         ImageDraw.Draw(mask).rounded_rectangle(
-            [0, 0, s - 1, s - 1], radius=round(s * 0.22), fill=255
+            [inset, inset, s - inset - 1, s - inset - 1],
+            radius=round(s * 16 / 64), fill=255,
         )
         base.putalpha(mask)
-    # Maskable safe zone is the centre 80% circle: keep art smaller.
-    draw_envelope(ImageDraw.Draw(base), s, 0.58 if maskable else 0.66)
+        draw_keyhole(ImageDraw.Draw(base), s, 1.0)
+    else:
+        # Full-bleed tile; art inside the centre-80% maskable safe zone.
+        draw_keyhole(ImageDraw.Draw(base), s, 0.78)
     return base.resize((size, size), Image.LANCZOS)
 
 

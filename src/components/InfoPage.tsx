@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { STRINGS, type Lang } from "@/lib/i18n";
 import { usePrefs } from "@/lib/use-prefs";
 import { MobileBottomNav, SettingsMenu } from "@/components/ToolNav";
+import { LogoMark } from "@/components/Logo";
 
 export interface InfoSection {
   heading: string;
@@ -31,9 +32,7 @@ export default function InfoPage({ bn, en }: { bn: InfoContent; en: InfoContent 
     <main className="mx-auto w-full max-w-3xl px-4 pb-[calc(156px+env(safe-area-inset-bottom))] lg:pb-14">
       <header className="xm-header -mx-4 mb-5 px-4"><div className="mx-auto flex h-[62px] max-w-3xl items-center justify-between gap-3">
         <Link href="/" className="flex items-center gap-3">
-          <span className="xm-mono text-lg font-bold" style={{ color: "var(--xm-primary)" }} aria-hidden>
-            &gt;
-          </span>
+          <LogoMark size={38} />
           <span>
             <span className="xm-mono block text-lg font-bold leading-tight">
               CodeBy<span style={{ color: "var(--xm-primary)" }}>Xolve</span>{" "}
@@ -114,11 +113,12 @@ export default function InfoPage({ bn, en }: { bn: InfoContent; en: InfoContent 
           <Link href="/terms">{t.terms}</Link>
           <a href="mailto:xolvekart@gmail.com?subject=CodeByXolve%20abuse%20report">{t.abuseReport}</a>
         </nav>
-        <p className="mb-1 text-sm font-bold">
-          CodeByXolve — by{" "}
+        <p className="mb-1 flex items-center justify-center gap-2 text-sm font-bold">
+          <LogoMark size={24} />
+          <span>CodeBy<span style={{ color: "var(--xm-primary)" }}>Xolve</span> — by{" "}
           <a href="https://xolvekart.netlify.app" target="_blank" rel="noopener noreferrer" style={{ color: "var(--xm-primary)" }}>
             XolveKart
-          </a>
+          </a></span>
         </p>
         <p className="mx-auto max-w-md text-xs leading-relaxed" style={{ color: "var(--xm-muted)" }}>
           © {new Date().getFullYear()} CodeByXolve · {t.footerNote}

@@ -9,6 +9,7 @@ import { sortResultEntries } from "@/lib/result-sort";
 import { filterResultEntries } from "@/lib/result-filter";
 import { filterMessages } from "@/lib/mail-search";
 import ToolNav, { MobileBottomNav, SettingsMenu } from "@/components/ToolNav";
+import { LogoMark } from "@/components/Logo";
 import dynamic from "next/dynamic";
 import { setBusy } from "@/lib/away-reload";
 
@@ -345,9 +346,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
       <header className="xm-header -mx-4 mb-2 px-4 sm:mb-4 lg:mb-2">
         <div className="mx-auto flex h-[54px] max-w-6xl items-center justify-between gap-3 sm:h-[62px] lg:h-[52px]">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="xm-mono text-lg font-bold" style={{ color: "var(--xm-primary)" }} aria-hidden>
-              &gt;
-            </span>
+            <LogoMark size={38} />
             <div className="min-w-0">
               <p className="xm-mono truncate text-lg font-bold leading-tight">
                 CodeBy<span style={{ color: "var(--xm-primary)" }}>Xolve</span>{" "}
@@ -774,11 +773,12 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
           <Link href="/terms">{t.terms}</Link>
           <a href="mailto:xolvekart@gmail.com?subject=CodeByXolve%20abuse%20report">{t.abuseReport}</a>
         </nav>
-        <p className="text-sm font-bold">
-          CodeByXolve — by{" "}
+        <p className="flex items-center justify-center gap-2 text-sm font-bold">
+          <LogoMark size={24} />
+          <span>CodeBy<span style={{ color: "var(--xm-primary)" }}>Xolve</span> — by{" "}
           <a href="https://xolvekart.netlify.app" target="_blank" rel="noopener noreferrer" style={{ color: "var(--xm-primary)" }}>
             XolveKart
-          </a>
+          </a></span>
         </p>
         <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed" style={{ color: "var(--xm-muted)" }}>
           © {new Date().getFullYear()} CodeByXolve · {t.footerNote}
