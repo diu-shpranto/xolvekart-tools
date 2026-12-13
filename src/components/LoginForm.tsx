@@ -43,7 +43,7 @@ export default function LoginForm({ configured }: { configured: boolean }) {
             ✉
           </div>
           <div>
-            <h1 className="text-xl font-extrabold leading-tight">XolveMail</h1>
+            <h1 className="text-xl font-extrabold leading-tight">XolveInbox</h1>
             <p className="text-sm" style={{ color: "var(--xm-muted)" }}>
               {t.tagline}
             </p>

@@ -5,8 +5,8 @@ export function siteUrl(): string {
   return "http://localhost:3000";
 }
 
-export const SITE_NAME = "XolveMail";
+export const SITE_NAME = "XolveInbox";
 export const SITE_TITLE =
-  "Get Code from Outlook & Hotmail Free — Verification Code / OTP | XolveMail";
+  "Get Code from Outlook & Hotmail Free — Verification Code / OTP | XolveInbox";
 export const SITE_DESCRIPTION =
-  "Get verification code from Outlook, Hotmail & Live mailboxes in seconds — paste your account line and fetch the OTP instantly. Bulk fetch up to 50 accounts, no login, password never sent to the server, nothing stored. Plus free Gmail checker, temp mail, 2FA generator and FB UID tools.";
+  "Get verification code from Outlook, Hotmail & Live mailboxes in seconds — paste your account line and fetch the OTP instantly. Bulk fetch up to 50 accounts, no login, password never sent to the server, nothing stored. Plus free Gmail checker and temp mail tools.";

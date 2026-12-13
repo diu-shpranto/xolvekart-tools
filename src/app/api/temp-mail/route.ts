@@ -2,10 +2,14 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { rateLimit } from "@/lib/rate-limit";
 import {
+  DEFAULT_TEMP_DOMAIN,
   TEMP_MAIL_API,
+  TEMP_MAIL_DOMAINS,
   normalizeList,
   normalizeMessage,
+  normalizeUsername,
   parseNewMailbox,
+  withDomain,
 } from "@/lib/temp-mail";
 
 export const runtime = "nodejs";
@@ -26,7 +30,13 @@ const UPSTREAM_TIMEOUT_MS = 10_000;
 
 const Session = z.string().regex(/^[A-Za-z0-9_-]{10,128}$/);
 const Body = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("new") }).strict(),
+  z
+    .object({
+      action: z.literal("new"),
+      domain: z.enum(TEMP_MAIL_DOMAINS).optional(),
+      username: z.string().max(30).optional(),
+    })
+    .strict(),
   z.object({ action: z.literal("list"), session: Session }).strict(),
   z
     .object({
@@ -51,7 +61,7 @@ function json(body: unknown, status = 200) {
 async function provider(params: Record<string, string>): Promise<unknown> {
   const url = `${TEMP_MAIL_API}?${new URLSearchParams(params).toString()}`;
   const res = await fetch(url, {
-    headers: { "User-Agent": "Mozilla/5.0 (compatible; XolveMail/1.0)" },
+    headers: { "User-Agent": "Mozilla/5.0 (compatible; XolveInbox/1.0)" },
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     cache: "no-store",
   });
@@ -94,11 +104,37 @@ export async function POST(req: Request) {
             429,
           );
         }
-        const mailbox = parseNewMailbox(
-          await provider({ f: "get_email_address", lang: "en" }),
+        const domain = input.domain ?? DEFAULT_TEMP_DOMAIN;
+        const username = input.username ? normalizeUsername(input.username) : null;
+        if (input.username && !username) return json({ error: "invalid_username" }, 400);
+        let mailbox = parseNewMailbox(
+          await provider({ f: "get_email_address", lang: "en", site: domain }),
         );
         if (!mailbox) return json({ error: "provider_unavailable" }, 502);
-        return json({ ...mailbox, provider: "Guerrilla Mail", lifetimeMinutes: 60 });
+        if (username) {
+          const renamed = parseNewMailbox(
+            await provider({
+              f: "set_email_user",
+              email_user: username,
+              lang: "en",
+              sid_token: mailbox.session,
+              site: domain,
+            }),
+          );
+          if (!renamed || renamed.address.split("@")[0] !== username) {
+            return json({ error: "username_unavailable" }, 409);
+          }
+          mailbox = renamed;
+        }
+        // Provider delivers mail for the same username at every listed
+        // domain into this inbox; present the chosen domain.
+        return json({
+          address: withDomain(mailbox.address, domain),
+          session: mailbox.session,
+          domain,
+          provider: "Guerrilla Mail",
+          lifetimeMinutes: 60,
+        });
       }
       case "list": {
         const data = await provider({

@@ -52,7 +52,7 @@ export default async function AdminPage() {
     <main className="mx-auto w-full max-w-2xl px-4 py-8">
       <div className="mb-5 flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold">XolveMail Admin</h1>
+          <h1 className="text-2xl font-extrabold">XolveInbox Admin</h1>
           <p className="text-sm" style={{ color: "var(--xm-muted)" }}>
             Config status ও security note — কোনো user data নেই।
           </p>

@@ -15,6 +15,41 @@ import { htmlToText } from "./extractor";
 export const TEMP_MAIL_PROVIDER = "Guerrilla Mail";
 export const TEMP_MAIL_API = "https://api.guerrillamail.com/ajax.php";
 
+/**
+ * Free domains offered in the selector — the best few from the provider's
+ * own domain list (verified 13 Dec 2026 against their site dropdown).
+ * Provider behaviour (their UI states it plainly): mail to the same
+ * username at ANY of these domains arrives in the same inbox; the domain
+ * is the displayed host. Default is the least disposable-looking one.
+ */
+export const TEMP_MAIL_DOMAINS = [
+  "pokemail.net",
+  "sharklasers.com",
+  "grr.la",
+  "guerrillamail.com",
+  "spam4.me",
+  "guerrillamail.info",
+] as const;
+export type TempMailDomain = (typeof TEMP_MAIL_DOMAINS)[number];
+export const DEFAULT_TEMP_DOMAIN: TempMailDomain = "pokemail.net";
+
+export function isTempMailDomain(value: unknown): value is TempMailDomain {
+  return typeof value === "string" && (TEMP_MAIL_DOMAINS as readonly string[]).includes(value);
+}
+
+/** Custom username: 3–30 chars, letters/digits/dot/underscore/hyphen. */
+export function normalizeUsername(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const user = value.trim().toLowerCase();
+  return /^[a-z0-9][a-z0-9._-]{2,29}$/.test(user) ? user : null;
+}
+
+/** Swap the domain part of an address (same inbox, provider behaviour). */
+export function withDomain(address: string, domain: TempMailDomain): string {
+  const user = address.split("@")[0] ?? "";
+  return user ? `${user}@${domain}` : address;
+}
+
 export interface TempMailSummary {
   id: string;
   from: string;

@@ -23,7 +23,7 @@ const nextConfig: NextConfig = {
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: https://www.google-analytics.com",
               "font-src 'self' data:",
-              "connect-src 'self' https://challenges.cloudflare.com https://www.google-analytics.com https://plausible.io",
+              "connect-src 'self' https://challenges.cloudflare.com https://www.google-analytics.com https://plausible.io https://open.er-api.com",
               "frame-src https://challenges.cloudflare.com",
               "frame-ancestors 'none'",
               "base-uri 'self'",

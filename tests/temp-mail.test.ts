@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_TEMP_DOMAIN,
+  TEMP_MAIL_DOMAINS,
+  isTempMailDomain,
   normalizeList,
+  normalizeUsername,
+  withDomain,
   normalizeMessage,
   parseNewMailbox,
   sanitizeText,
@@ -51,5 +56,17 @@ describe("temp-mail provider normalization", () => {
   it("sanitizeText handles non-strings", () => {
     expect(sanitizeText(undefined, 10)).toBe("");
     expect(sanitizeText(42, 10)).toBe("");
+  });
+
+  it("domain selector: allowlist, default, username, withDomain", () => {
+    expect(TEMP_MAIL_DOMAINS).toContain("pokemail.net");
+    expect(TEMP_MAIL_DOMAINS).toContain("sharklasers.com");
+    expect(TEMP_MAIL_DOMAINS).toContain("grr.la");
+    expect(isTempMailDomain(DEFAULT_TEMP_DOMAIN)).toBe(true);
+    expect(isTempMailDomain("evil.example")).toBe(false);
+    expect(normalizeUsername(" Rahim.Uddin-99 ")).toBe("rahim.uddin-99");
+    expect(normalizeUsername("ab")).toBeNull();
+    expect(normalizeUsername("bad name!")).toBeNull();
+    expect(withDomain("abc@guerrillamailblock.com", "pokemail.net")).toBe("abc@pokemail.net");
   });
 });

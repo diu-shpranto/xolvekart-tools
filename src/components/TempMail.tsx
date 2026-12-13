@@ -1,11 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import ToolNav from "@/components/ToolNav";
+import ToolNav, { MobileBottomNav, SettingsMenu } from "@/components/ToolNav";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { STRINGS, type Lang } from "@/lib/i18n";
 import { usePrefs } from "@/lib/use-prefs";
-import type { TempMailMessage, TempMailSummary } from "@/lib/temp-mail";
+import {
+  DEFAULT_TEMP_DOMAIN,
+  TEMP_MAIL_DOMAINS,
+  withDomain,
+  type TempMailDomain,
+  type TempMailMessage,
+  type TempMailSummary,
+} from "@/lib/temp-mail";
 
 const STORAGE_KEY = "xolvemail_temp_v1";
 const MAX_AGE_MS = 55 * 60_000; // provider deletes mail after ~1 hour
@@ -32,8 +39,13 @@ const T = {
     retry: "আবার চেষ্টা করুন",
     deleted: "ঠিকানা মুছে ফেলা হয়েছে। নতুন ঠিকানা নিতে নিচের বোতাম চাপুন।",
     getAddress: "ঠিকানা নিন",
+    domainLabel: "Domain বাছুন",
+    usernamePlaceholder: "নিজের username (ঐচ্ছিক)",
+    applyAddress: "এই ঠিকানা নিন",
+    domainNote: "সব domain-এর mail একই inbox-এ আসে — যেটা কম block হয় সেটা বাছুন।",
+    usernameError: "এই username নেওয়া যাচ্ছে না — ৩–৩০ অক্ষর (a-z, 0-9, . _ -) দিয়ে অন্য নাম চেষ্টা করুন।",
     disclosure:
-      "স্বচ্ছতা: এই tool-এর mail তৃতীয় পক্ষের disposable mail service-এর server দিয়ে যায় এবং তাদের কাছেই থাকে (প্রায় ১ ঘণ্টা)। XolveMail কোনো mail বা ঠিকানা সংরক্ষণ করে না। গুরুত্বপূর্ণ বা ব্যক্তিগত account-এর জন্য temp mail ব্যবহার করবেন না — password reset পরে আর পাবেন না।",
+      "স্বচ্ছতা: এই tool-এর mail তৃতীয় পক্ষের disposable mail service-এর server দিয়ে যায় এবং তাদের কাছেই থাকে (প্রায় ১ ঘণ্টা)। XolveInbox কোনো mail বা ঠিকানা সংরক্ষণ করে না। গুরুত্বপূর্ণ বা ব্যক্তিগত account-এর জন্য temp mail ব্যবহার করবেন না — password reset পরে আর পাবেন না।",
     howTitle: "কীভাবে ব্যবহার করবেন",
     how: [
       { title: "১. ঠিকানা copy করুন", body: "পেজ খুললেই একটা অস্থায়ী ঠিকানা তৈরি হয়ে যায়। Copy করে যেখানে verification mail দরকার সেখানে বসান।" },
@@ -44,7 +56,7 @@ const T = {
     faqs: [
       { q: "Temp mail কতক্ষণ থাকে?", a: "তৃতীয় পক্ষের service প্রায় ১ ঘণ্টা পর mail মুছে ফেলে। এর মধ্যে code নিয়ে নিন; পরে ওই ঠিকানায় আর ঢোকা যাবে না।" },
       { q: "এটা কি ফ্রি? Login লাগবে?", a: "সম্পূর্ণ ফ্রি, কোনো login বা signup লাগবে না।" },
-      { q: "আমার mail কি XolveMail সংরক্ষণ করে?", a: "না। Mail তৃতীয় পক্ষের server দিয়ে যায় এবং তাদের কাছেই থাকে। XolveMail শুধু আপনার browser-এ দেখানোর জন্য pass করে — কিছুই store বা log করে না।" },
+      { q: "আমার mail কি XolveInbox সংরক্ষণ করে?", a: "না। Mail তৃতীয় পক্ষের server দিয়ে যায় এবং তাদের কাছেই থাকে। XolveInbox শুধু আপনার browser-এ দেখানোর জন্য pass করে — কিছুই store বা log করে না।" },
       { q: "কোন কাজে temp mail ব্যবহার করা উচিত নয়?", a: "Bank, মূল email বা গুরুত্বপূর্ণ account-এ নয় — ঠিকানা হারালে password reset আর পাবেন না। শুধু একবারের verification বা spam এড়ানোর জন্য ব্যবহার করুন।" },
       { q: "Mail আসছে না কেন?", a: "কিছু site disposable domain block করে, আবার কারো mail আসতে কয়েক মিনিট লাগে। নতুন ঠিকানা নিয়ে আবার চেষ্টা করুন, অথবা spam/junk-এর বদলে সরাসরি এখানে refresh করুন।" },
     ],
@@ -70,8 +82,13 @@ const T = {
     retry: "Try again",
     deleted: "Address deleted. Press the button below for a new one.",
     getAddress: "Get an address",
+    domainLabel: "Choose domain",
+    usernamePlaceholder: "Custom username (optional)",
+    applyAddress: "Use this address",
+    domainNote: "Mail for every domain arrives in the same inbox — pick the one least likely to be blocked.",
+    usernameError: "That username cannot be used — try another (3–30 chars: a-z, 0-9, . _ -).",
     disclosure:
-      "Transparency: mail for this tool passes through and is held by the third-party disposable mail service (for about 1 hour). XolveMail stores no mail and no addresses. Never use temp mail for important accounts — you will not be able to reset the password later.",
+      "Transparency: mail for this tool passes through and is held by the third-party disposable mail service (for about 1 hour). XolveInbox stores no mail and no addresses. Never use temp mail for important accounts — you will not be able to reset the password later.",
     howTitle: "How to use",
     how: [
       { title: "1. Copy the address", body: "A temporary address is created as soon as the page opens. Copy it wherever a verification email is needed." },
@@ -82,7 +99,7 @@ const T = {
     faqs: [
       { q: "How long does temp mail last?", a: "The third-party service deletes mail after about 1 hour. Take your code within that window; the address cannot be recovered later." },
       { q: "Is it free? Do I need to log in?", a: "Completely free, with no login or signup." },
-      { q: "Does XolveMail store my mail?", a: "No. Mail passes through the third-party service's servers and stays with them. XolveMail only passes it to your browser — nothing is stored or logged." },
+      { q: "Does XolveInbox store my mail?", a: "No. Mail passes through the third-party service's servers and stays with them. XolveInbox only passes it to your browser — nothing is stored or logged." },
       { q: "What should I not use temp mail for?", a: "Banking, your main email, or any important account — if the address is gone, password resets are gone too. Use it for one-time verification and spam avoidance." },
       { q: "Why is no mail arriving?", a: "Some sites block disposable domains, and some mail takes a few minutes. Try a new address, and keep refreshing here." },
     ],
@@ -113,13 +130,22 @@ export default function TempMail() {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [deleted, setDeleted] = useState(false);
+  const [domain, setDomain] = useState<TempMailDomain>(DEFAULT_TEMP_DOMAIN);
+  const [username, setUsername] = useState("");
   const mailboxRef = useRef<Mailbox | null>(null);
   mailboxRef.current = mailbox;
   const t = T[lang];
   const s = STRINGS[lang];
 
   const fail = useCallback((e: unknown) => {
-    setError(e instanceof Error && e.message === "rate_limited" ? "rate" : "provider");
+    setError(
+      e instanceof Error && e.message === "rate_limited"
+        ? "rate"
+        : e instanceof Error &&
+            (e.message === "username_unavailable" || e.message === "invalid_username")
+          ? "username"
+          : "provider",
+    );
   }, []);
 
   const refresh = useCallback(async (box: Mailbox) => {
@@ -131,10 +157,12 @@ export default function TempMail() {
     } catch (e) { fail(e); } finally { setRefreshing(false); }
   }, [fail]);
 
-  const create = useCallback(async () => {
+  const create = useCallback(async (chosenDomain?: TempMailDomain, chosenUsername?: string) => {
     setBusy(true); setError(null); setDeleted(false); setOpen(null); setMessages([]);
     try {
-      const data = await api({ action: "new" });
+      const payload: Record<string, string> = { action: "new", domain: chosenDomain ?? DEFAULT_TEMP_DOMAIN };
+      if (chosenUsername?.trim()) payload.username = chosenUsername.trim();
+      const data = await api(payload);
       const box: Mailbox = { address: String(data.address), session: String(data.session), createdAt: Date.now() };
       setMailbox(box);
       try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(box)); } catch { /* ignore */ }
@@ -192,18 +220,19 @@ export default function TempMail() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 pb-14 lg:max-w-6xl lg:px-6">
-      <header className="xm-header -mx-4 mb-5 px-4 lg:-mx-6 lg:px-6"><div className="mx-auto flex h-[62px] max-w-3xl items-center justify-between gap-3 lg:max-w-6xl">
+    <main className="mx-auto w-full max-w-3xl px-4 pb-28 lg:max-w-6xl lg:pb-14 lg:px-6">
+      <header className="xm-header -mx-4 mb-5 px-4 lg:-mx-6 lg:mb-3 lg:px-6"><div className="mx-auto flex h-[62px] max-w-3xl items-center justify-between gap-3 lg:h-[52px] lg:max-w-6xl">
         <Link href="/" className="flex items-center gap-3">
           <span className="xm-mono text-lg font-bold" style={{ color: "var(--xm-primary)" }} aria-hidden>&gt;</span>
           <span>
             <span className="xm-mono block text-lg font-bold leading-tight">
-              Xolve<span style={{ color: "var(--xm-primary)" }}>Mail</span>{" "}
+              Xolve<span style={{ color: "var(--xm-primary)" }}>Inbox</span>{" "}
               <span className="xm-cursor-blink" aria-hidden />
             </span>
             <span className="block text-xs sm:text-sm" style={{ color: "var(--xm-muted)" }}>{s.tagline}</span>
           </span>
         </Link>
+          <ToolNav current="/temp-mail" lang={lang} />
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => setLang(lang === "bn" ? "en" : "bn")} className="xm-sm-btn xm-mono" aria-label={s.language}>
             {lang === "bn" ? "EN" : "বাং"}
@@ -211,22 +240,19 @@ export default function TempMail() {
           <button type="button" onClick={() => setDark(!dark)} className="xm-sm-btn xm-mono" aria-label={s.theme}>
             {dark ? "☀" : "☾"}
           </button>
+            <SettingsMenu lang={lang} dark={dark} setLang={setLang} setDark={setDark} />
         </div>
       </div></header>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/" className="text-sm font-bold" style={{ color: "var(--xm-primary)" }}>{s.backHome}</Link>
-        <ToolNav current="/temp-mail" />
-      </div>
       <div className="lg:max-w-2xl">
-        <h1 className="mb-2 mt-3 text-2xl font-extrabold sm:text-3xl lg:text-4xl">{t.title}</h1>
+        <h1 className="mb-2 mt-3 text-2xl font-extrabold sm:text-3xl lg:mb-1 lg:mt-2 lg:text-[28px] lg:leading-tight">{t.title}</h1>
         <p className="mb-6 text-sm leading-relaxed sm:text-base" style={{ color: "var(--xm-muted)" }}>{t.sub}</p>
       </div>
 
       {error && (
         <div className="xm-card mb-4 p-4" role="alert" style={{ background: "var(--xm-danger-bg)", borderColor: "var(--xm-danger)" }}>
           <p className="text-sm font-semibold" style={{ color: "var(--xm-danger)" }}>
-            {error === "rate" ? t.errorRate : t.errorProvider}
+            {error === "rate" ? t.errorRate : error === "username" ? t.usernameError : t.errorProvider}
           </p>
           <button type="button" className="xm-sm-btn mt-3" onClick={() => (mailbox ? void refresh(mailbox) : void create())}>
             {t.retry}
@@ -247,11 +273,52 @@ export default function TempMail() {
             <div className="xm-input xm-mono break-all px-3 py-3 text-base font-bold sm:text-lg" aria-live="polite">
               {busy && !mailbox ? t.generating : mailbox?.address ?? "—"}
             </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <input
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder={t.usernamePlaceholder}
+                aria-label={t.usernamePlaceholder}
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                maxLength={30}
+                className="xm-input xm-mono min-w-0 flex-1 px-3 py-2.5 text-sm"
+              />
+              <span aria-hidden className="font-bold" style={{ color: "var(--xm-muted)" }}>@</span>
+              <select
+                value={domain}
+                aria-label={t.domainLabel}
+                onChange={(e) => {
+                  const next = e.target.value as TempMailDomain;
+                  setDomain(next);
+                  if (mailbox) {
+                    const box = { ...mailbox, address: withDomain(mailbox.address, next) };
+                    setMailbox(box);
+                    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(box)); } catch { /* ignore */ }
+                  }
+                }}
+                className="xm-input px-2.5 py-2.5 text-sm font-semibold"
+              >
+                {TEMP_MAIL_DOMAINS.map((d) => (
+                  <option key={d} value={d}>{d}</option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="xm-sm-btn !px-4 !py-2.5"
+                disabled={busy}
+                onClick={() => void create(domain, username)}
+              >
+                {t.applyAddress}
+              </button>
+            </div>
+            <p className="mt-1.5 text-xs" style={{ color: "var(--xm-muted)" }}>{t.domainNote}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" className="xm-btn-primary px-5 py-2.5 text-sm" onClick={() => void copyAddress()} disabled={!mailbox}>
                 {copied ? t.copied : t.copy}
               </button>
-              <button type="button" className="xm-sm-btn !px-4 !py-2.5" onClick={() => void create()} disabled={busy}>{t.newAddress}</button>
+              <button type="button" className="xm-sm-btn !px-4 !py-2.5" onClick={() => void create(domain)} disabled={busy}>{t.newAddress}</button>
               <button type="button" className="xm-sm-btn !px-4 !py-2.5" style={{ color: "var(--xm-danger)" }} onClick={() => void deleteAddress()} disabled={!mailbox}>
                 {t.deleteAddress}
               </button>
@@ -326,7 +393,7 @@ export default function TempMail() {
 
       <section className="mt-8">
         <h2 className="mb-3 text-xl font-extrabold">{t.faqTitle}</h2>
-        <div className="grid items-start gap-3 lg:grid-cols-2">
+        <div className="xm-workspace grid items-start gap-3 lg:grid-cols-2">
           {t.faqs.map((faq) => (
             <details key={faq.q} className="xm-card xm-info p-4">
               <summary className="cursor-pointer text-sm font-extrabold">{faq.q}</summary>
@@ -341,15 +408,20 @@ export default function TempMail() {
           <Link href="/">Outlook Code</Link>
           <Link href="/gmail-checker">Gmail Checker</Link>
           <Link href="/temp-mail">Temp Mail</Link>
-          <Link href="/2fa">2FA Generator</Link>
-          <Link href="/fb-uid">FB UID</Link>
           <Link href="/privacy">{s.privacy}</Link>
           <Link href="/terms">{s.terms}</Link>
         </nav>
+        <p className="mb-1 text-sm font-bold">
+          XolveInbox — by{" "}
+          <a href="https://xolvekart.netlify.app" target="_blank" rel="noopener noreferrer" style={{ color: "var(--xm-primary)" }}>
+            XolveKart
+          </a>
+        </p>
         <p className="mx-auto max-w-md text-xs leading-relaxed" style={{ color: "var(--xm-muted)" }}>
-          © {new Date().getFullYear()} XolveMail · {s.footerNote}
+          © {new Date().getFullYear()} XolveInbox · {s.footerNote}
         </p>
       </footer>
+      <MobileBottomNav current="/temp-mail" lang={lang} />
     </main>
   );
 }

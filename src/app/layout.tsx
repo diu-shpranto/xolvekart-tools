@@ -17,7 +17,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 
 export const metadata: Metadata = {
   metadataBase: new URL(base),
-  title: { default: SITE_TITLE, template: `%s — ${SITE_NAME}` },
+  title: { default: SITE_TITLE, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   keywords: [
     "get code from outlook",
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "default" },
   openGraph: {
     type: "website",
-    siteName: "XolveMail — A XolveKart Tool",
+    siteName: "XolveInbox — by XolveKart",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     url: base,

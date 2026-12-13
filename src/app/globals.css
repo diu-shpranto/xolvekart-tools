@@ -358,3 +358,66 @@ summary:focus-visible {
     border-radius: 999px;
   }
 }
+
+@keyframes xm-sheet-up {
+  from { transform: translateY(24px); opacity: 0.4; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.xm-sheet {
+  animation: xm-sheet-up 0.22s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .xm-sheet { animation: none; }
+}
+
+/* Desktop workspace (lg+): compact chrome, tool fills the viewport
+   height, result lists scroll inside their card, textareas flex.
+   How/FAQ/SEO content stays below the fold, scroll-accessible. */
+@media (min-width: 1024px) {
+  .xm-workspace {
+    height: calc(100dvh - 215px);
+    min-height: 470px;
+    align-items: stretch;
+  }
+  .xm-workspace > * {
+    min-height: 0;
+    max-height: 100%;
+  }
+  .xm-workspace .xm-card {
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+  }
+  .xm-workspace .xm-card > div:last-child {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--xm-border) transparent;
+  }
+  .xm-workspace textarea {
+    flex: 1 1 auto;
+    min-height: 110px;
+  }
+  /* Homepage paste card fills the screen the same way. */
+  .xm-home-card {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 165px);
+    min-height: 470px;
+  }
+  .xm-home-card > div:last-child {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .xm-home-card .xm-editor {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 140px;
+  }
+}

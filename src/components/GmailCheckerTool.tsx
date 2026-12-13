@@ -20,7 +20,7 @@ import {
 } from "@/lib/email-check";
 import { STRINGS } from "@/lib/i18n";
 import { usePrefs } from "@/lib/use-prefs";
-import ToolNav from "@/components/ToolNav";
+import ToolNav, { MobileBottomNav, SettingsMenu } from "@/components/ToolNav";
 
 const COPY = {
   bn: {
@@ -147,7 +147,7 @@ const COPY = {
       },
     ],
     disclaimer:
-      "XolveMail Google/Gmail-এর সাথে যুক্ত নয়। শুধু নিজের বা অনুমতিপ্রাপ্ত email list যাচাইয়ে ব্যবহার করুন।",
+      "XolveInbox Google/Gmail-এর সাথে যুক্ত নয়। শুধু নিজের বা অনুমতিপ্রাপ্ত email list যাচাইয়ে ব্যবহার করুন।",
   },
   en: {
     badge: "Free · No login · Up to 300 at once",
@@ -273,7 +273,7 @@ const COPY = {
       },
     ],
     disclaimer:
-      "XolveMail is not affiliated with Google/Gmail. Only check email lists you own or are authorized to verify.",
+      "XolveInbox is not affiliated with Google/Gmail. Only check email lists you own or are authorized to verify.",
   },
 } as const;
 
@@ -414,7 +414,7 @@ export default function GmailCheckerTool() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "xolvemail-email-check.txt";
+    a.download = "xolveinbox-email-check.txt";
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -445,16 +445,16 @@ export default function GmailCheckerTool() {
     : [];
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 pb-14 lg:max-w-6xl lg:px-6">
-      <header className="xm-header -mx-4 mb-5 px-4 lg:-mx-6 lg:px-6">
-        <div className="mx-auto flex h-[62px] max-w-3xl items-center justify-between gap-3 lg:max-w-6xl">
+    <main className="mx-auto w-full max-w-3xl px-4 pb-28 lg:max-w-6xl lg:pb-14 lg:px-6">
+      <header className="xm-header -mx-4 mb-5 px-4 lg:-mx-6 lg:mb-3 lg:px-6">
+        <div className="mx-auto flex h-[62px] max-w-3xl items-center justify-between gap-3 lg:h-[52px] lg:max-w-6xl">
           <Link href="/" className="flex items-center gap-3">
             <span className="xm-mono text-lg font-bold" style={{ color: "var(--xm-primary)" }} aria-hidden>
               &gt;
             </span>
             <span>
               <span className="xm-mono block text-lg font-bold leading-tight">
-                Xolve<span style={{ color: "var(--xm-primary)" }}>Mail</span>{" "}
+                Xolve<span style={{ color: "var(--xm-primary)" }}>Inbox</span>{" "}
                 <span className="xm-cursor-blink" aria-hidden />
               </span>
               <span className="block text-xs sm:text-sm" style={{ color: "var(--xm-muted)" }}>
@@ -462,6 +462,7 @@ export default function GmailCheckerTool() {
               </span>
             </span>
           </Link>
+          <ToolNav current="/gmail-checker" lang={lang} />
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -479,23 +480,18 @@ export default function GmailCheckerTool() {
             >
               {dark ? "☀" : "☾"}
             </button>
+            <SettingsMenu lang={lang} dark={dark} setLang={setLang} setDark={setDark} />
           </div>
         </div>
       </header>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/" className="text-sm font-bold" style={{ color: "var(--xm-primary)" }}>
-          {t.backHome}
-        </Link>
-        <ToolNav current="/gmail-checker" />
-      </div>
 
       <div className="lg:flex lg:items-end lg:justify-between lg:gap-8">
         <div className="lg:max-w-2xl">
-          <div className="mt-3">
+          <div className="mt-3 lg:mt-1">
             <span className="xm-chip inline-block px-3 py-1 text-xs">{c.badge}</span>
           </div>
-          <h1 className="mb-2 mt-3 text-2xl font-extrabold sm:text-3xl lg:text-4xl">{c.title}</h1>
+          <h1 className="mb-2 mt-3 text-2xl font-extrabold sm:text-3xl lg:mb-1 lg:mt-2 lg:text-[28px] lg:leading-tight">{c.title}</h1>
           <p className="mb-4 text-sm leading-relaxed sm:text-base lg:mb-0" style={{ color: "var(--xm-muted)" }}>
             {c.intro}
           </p>
@@ -505,7 +501,7 @@ export default function GmailCheckerTool() {
         </div>
       </div>
 
-      <div className="lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-5">
+      <div className="xm-workspace lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-5">
       <section className="xm-card overflow-hidden">
         <div className="xm-console-bar">
           <span className="xm-dot xm-dot-r" aria-hidden />
@@ -530,7 +526,7 @@ export default function GmailCheckerTool() {
             spellCheck={false}
             autoCapitalize="off"
             autoCorrect="off"
-            className="xm-input xm-mono w-full resize-y p-3 text-[13px] leading-relaxed lg:h-[340px]"
+            className="xm-input xm-mono w-full resize-y p-3 text-[13px] leading-relaxed"
           />
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs" style={{ color: "var(--xm-muted)" }}>
             <span>{c.countLine(parsed.emails.length)}</span>
@@ -834,22 +830,20 @@ export default function GmailCheckerTool() {
           <Link href="/">Outlook Code</Link>
           <Link href="/gmail-checker">Gmail Checker</Link>
           <Link href="/temp-mail">Temp Mail</Link>
-          <Link href="/2fa">2FA Generator</Link>
-          <Link href="/fb-uid">FB UID</Link>
           <Link href="/privacy">{t.privacy}</Link>
           <Link href="/terms">{t.terms}</Link>
         </nav>
         <p className="text-sm font-bold">
-          XolveMail — A{" "}
+          XolveInbox — by{" "}
           <a href="https://xolvekart.netlify.app" target="_blank" rel="noopener noreferrer" style={{ color: "var(--xm-primary)" }}>
             XolveKart
-          </a>{" "}
-          Tool
+          </a>
         </p>
         <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed" style={{ color: "var(--xm-muted)" }}>
-          © {new Date().getFullYear()} XolveMail · {c.disclaimer}
+          © {new Date().getFullYear()} XolveInbox · {c.disclaimer}
         </p>
       </footer>
+      <MobileBottomNav current="/gmail-checker" lang={lang} />
     </main>
   );
 }

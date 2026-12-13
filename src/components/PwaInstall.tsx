@@ -101,8 +101,8 @@ export default function PwaInstall() {
       <span className="min-w-0 text-[13px] leading-tight font-semibold">
         {deferred
           ? bn
-            ? "XolveMail অ্যাপ ইনস্টল করুন"
-            : "Install the XolveMail app"
+            ? "XolveInbox অ্যাপ ইনস্টল করুন"
+            : "Install the XolveInbox app"
           : bn
             ? "Share → Add to Home Screen"
             : "Share → Add to Home Screen"}

@@ -2,22 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { STRINGS, type Lang } from "@/lib/i18n";
+import { STRINGS } from "@/lib/i18n";
 import { usePrefs } from "@/lib/use-prefs";
 import { buildFetchPayload, maskEmail, parseCredentialLines, type ParsedAccount } from "@/lib/parser";
 import { sortResultEntries } from "@/lib/result-sort";
 import { filterResultEntries } from "@/lib/result-filter";
 import { filterMessages } from "@/lib/mail-search";
-import {
-  SAVED_ACCOUNTS_KEY,
-  mergeSavedAccounts,
-  parseSavedAccounts,
-  savedAccountLine,
-  type SavedAccount,
-} from "@/lib/saved-accounts";
+import ToolNav, { MobileBottomNav, SettingsMenu } from "@/components/ToolNav";
+import AllToolsGrid from "@/components/AllToolsGrid";
 import type { FetchResult, FetchStatus, MailboxMessage } from "@/lib/types";
 
-type Tab = "home" | "history" | "accounts" | "settings";
 type EntryStatus = FetchStatus | "queued" | "running" | "cancelled";
 
 interface Entry {
@@ -27,51 +21,7 @@ interface Entry {
   waitingUntil?: number;
 }
 
-interface HistoryItem {
-  at: number;
-  emailMasked: string;
-  status: string;
-  senderDomain?: string;
-}
 
-const HISTORY_KEY = "xolvemail_history_v1";
-
-const ACCOUNTS_COPY = {
-  bn: {
-    title: "Saved অ্যাকাউন্ট",
-    warning:
-      "⚠ Saved line শুধু এই device/browser-এই থাকে (localStorage) — server-এ কখনো পাঠানো হয় না, শুধু কোড নেওয়ার সময় token ব্যবহার হয়। Device-এ access থাকলে যে কেউ এগুলো দেখতে পারে, তাই shared device-এ save করবেন না।",
-    addLabel: "Account line paste করে save করুন",
-    placeholder: "email|password|token|client_id\nemail|token|client_id",
-    save: "Save করুন",
-    savedMsg: (n: number) => `✓ ${n}টা অ্যাকাউন্ট save হয়েছে`,
-    invalidMsg: "কোনো সঠিক account line পাওয়া যায়নি — format দেখে আবার দিন।",
-    emptyTitle: "এখনো কোনো অ্যাকাউন্ট save করা নেই",
-    emptyBody: "উপরে account line paste করে Save করুন — পরেরবার এক tap-এই হোমে নিয়ে কোড নিতে পারবেন, বারবার paste লাগবে না।",
-    use: "▶ ব্যবহার করুন",
-    useAll: "সবগুলো হোমে নিন",
-    remove: "মুছুন",
-    clearAll: "সব মুছে ফেলুন",
-    count: (n: number) => `${n}টা saved অ্যাকাউন্ট`,
-  },
-  en: {
-    title: "Saved accounts",
-    warning:
-      "⚠ Saved lines stay only on this device/browser (localStorage) — never sent to the server; the token is used only when you fetch a code. Anyone with access to this device can see them, so do not save on a shared device.",
-    addLabel: "Paste account lines to save",
-    placeholder: "email|password|token|client_id\nemail|token|client_id",
-    save: "Save accounts",
-    savedMsg: (n: number) => `✓ ${n} account${n === 1 ? "" : "s"} saved`,
-    invalidMsg: "No valid account line found — check the format and try again.",
-    emptyTitle: "No saved accounts yet",
-    emptyBody: "Paste account lines above and save them — next time one tap loads them on Home to fetch codes, no re-pasting.",
-    use: "▶ Use",
-    useAll: "Load all on Home",
-    remove: "Delete",
-    clearAll: "Clear all",
-    count: (n: number) => `${n} saved account${n === 1 ? "" : "s"}`,
-  },
-} as const;
 const CONCURRENCY = 4;
 
 function timeAgo(iso: string | undefined, t: (typeof STRINGS)["bn"]): string {
@@ -96,16 +46,11 @@ declare global {
 
 export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
   const { lang, dark, setLang, setDark } = usePrefs();
-  const [tab, setTab] = useState<Tab>("home");
   const [text, setText] = useState("");
   const [entries, setEntries] = useState<Entry[]>([]);
   const [resultQuery, setResultQuery] = useState("");
   const [running, setRunning] = useState(false);
   const [waitForCode, setWaitForCode] = useState(false);
-  const [history, setHistory] = useState<HistoryItem[]>([]);
-  const [savedAccounts, setSavedAccounts] = useState<SavedAccount[]>([]);
-  const [saveInput, setSaveInput] = useState("");
-  const [saveMsg, setSaveMsg] = useState("");
   const [preview, setPreview] = useState<Entry | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [humanVerified, setHumanVerified] = useState(false);
@@ -171,7 +116,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
     const ro = new ResizeObserver(measure);
     ro.observe(ta);
     return () => ro.disconnect();
-  }, [rawLines, tab]);
+  }, [rawLines]);
 
 
   // After a fetch run completes with a code / mailbox, bring the result
@@ -199,6 +144,14 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
 
   useEffect(() => {
     setShareUrl(window.location.href);
+    // History/Accounts sections were removed — wipe their old browser
+    // storage so no saved lines or history linger on returning devices.
+    try {
+      localStorage.removeItem("xolvemail_history_v1");
+      localStorage.removeItem("xolvemail_saved_accounts_v1");
+    } catch {
+      /* ignore */
+    }
   }, []);
 
   // Optional Cloudflare Turnstile (only when a site key is configured).
@@ -231,29 +184,8 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
     document.head.appendChild(script);
   }, [turnstileSiteKey]);
 
-  // Load history once (lang/theme handled by usePrefs).
-  useEffect(() => {
-    try {
-      const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "[]") as HistoryItem[];
-      if (Array.isArray(hist)) setHistory(hist.slice(0, 200));
-    } catch {
-      /* ignore corrupt local data */
-    }
-    setSavedAccounts(parseSavedAccounts(localStorage.getItem(SAVED_ACCOUNTS_KEY)));
-  }, []);
 
 
-  const pushHistory = useCallback((item: HistoryItem) => {
-    setHistory((prev) => {
-      const next = [item, ...prev].slice(0, 200);
-      try {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
-  }, []);
 
   const updateEntry = useCallback((email: string, patch: Partial<Entry>) => {
     setEntries((prev) => prev.map((e) => (e.account.email === email ? { ...e, ...patch } : e)));
@@ -315,12 +247,6 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
               return;
             }
             updateEntry(account.email, { status: result.status, result, waitingUntil: undefined });
-            pushHistory({
-              at: Date.now(),
-              emailMasked: maskEmail(account.email),
-              status: result.status,
-              senderDomain: result.senderAddress?.split("@")[1],
-            });
           } catch {
             if (controller.signal.aborted) {
               updateEntry(account.email, { status: "cancelled", waitingUntil: undefined });
@@ -335,7 +261,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
       setRunning(false);
       abortRef.current = null;
     },
-    [fetchOne, pushHistory, updateEntry, waitForCode],
+    [fetchOne, updateEntry, waitForCode],
   );
 
   const cancel = () => abortRef.current?.abort();
@@ -383,33 +309,6 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
     setTimeout(() => setCopiedKey(null), 1600);
   }
 
-  function persistSaved(next: SavedAccount[]) {
-    setSavedAccounts(next);
-    try {
-      if (next.length === 0) localStorage.removeItem(SAVED_ACCOUNTS_KEY);
-      else localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(next));
-    } catch {
-      /* storage full/blocked — list still works for this session */
-    }
-  }
-
-  function saveAccountsFromInput() {
-    const ac = ACCOUNTS_COPY[lang];
-    const { accounts } = parseCredentialLines(saveInput);
-    if (accounts.length === 0) {
-      setSaveMsg(ac.invalidMsg);
-      return;
-    }
-    persistSaved(mergeSavedAccounts(savedAccounts, accounts));
-    setSaveInput("");
-    setSaveMsg(ac.savedMsg(accounts.length));
-  }
-
-  function useSavedAccounts(list: SavedAccount[]) {
-    setText(list.map(savedAccountLine).join("\n"));
-    setTab("home");
-  }
-
   function shareLink(network: "facebook" | "whatsapp" | "telegram") {
     const url = encodeURIComponent(shareUrl || window.location.href);
     const textParam = encodeURIComponent(t.heroTitle);
@@ -422,25 +321,19 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
     window.open(href, "_blank", "noopener,noreferrer");
   }
 
-  const tabs: Array<{ id: Tab; icon: string; label: string }> = [
-    { id: "home", icon: "⌂", label: t.home },
-    { id: "history", icon: "◷", label: t.history },
-    { id: "accounts", icon: "▦", label: t.accounts },
-    { id: "settings", icon: "⚙", label: t.settings },
-  ];
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pb-28 md:pb-10">
+    <div className="mx-auto w-full max-w-6xl px-4 pb-28 lg:pb-10">
       {/* Sticky header — Design 1 shell, V3 console logo */}
-      <header className="xm-header -mx-4 mb-2 px-4 sm:mb-4">
-        <div className="mx-auto flex h-[54px] max-w-6xl sm:h-[62px] items-center justify-between gap-3">
+      <header className="xm-header -mx-4 mb-2 px-4 sm:mb-4 lg:mb-2">
+        <div className="mx-auto flex h-[54px] max-w-6xl items-center justify-between gap-3 sm:h-[62px] lg:h-[52px]">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="xm-mono text-lg font-bold" style={{ color: "var(--xm-primary)" }} aria-hidden>
               &gt;
             </span>
             <div className="min-w-0">
               <p className="xm-mono truncate text-lg font-bold leading-tight">
-                Xolve<span style={{ color: "var(--xm-primary)" }}>Mail</span>{" "}
+                Xolve<span style={{ color: "var(--xm-primary)" }}>Inbox</span>{" "}
                 <span className="xm-cursor-blink" aria-hidden />
               </p>
               <p className="hidden truncate text-xs sm:block" style={{ color: "var(--xm-muted)" }}>
@@ -448,6 +341,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
               </p>
             </div>
           </div>
+          <ToolNav current="/" lang={lang} />
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -465,45 +359,26 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
             >
               {dark ? "☀" : "☾"}
             </button>
+            <SettingsMenu lang={lang} dark={dark} setLang={setLang} setDark={setDark} />
           </div>
         </div>
       </header>
 
-      {/* Desktop tabs */}
-      <nav className="mb-4 hidden gap-2 md:flex" aria-label="Main">
-        {tabs.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => setTab(item.id)}
-            className="rounded-full px-4 py-1.5 text-sm font-bold"
-            style={
-              tab === item.id
-                ? { background: "var(--xm-primary)", color: "var(--xm-primary-ink)" }
-                : { background: "var(--xm-card)", color: "var(--xm-muted)", border: "1px solid var(--xm-border)" }
-            }
-          >
-            {item.icon} {item.label}
-          </button>
-        ))}
-      </nav>
 
-      {tab === "home" && (
-        <>
           {/* Hero — keyword H1 for search, tool right below it */}
-          <section className="xm-appear mb-2.5 px-1 text-center sm:mb-4 sm:pt-2">
-            <h1 className="mx-auto max-w-3xl text-[17px] font-extrabold leading-[1.3] tracking-tight sm:text-[24px] lg:max-w-4xl lg:text-[28px]">
+          <section className="xm-appear mb-2.5 px-1 text-center sm:mb-4 sm:pt-2 lg:mb-2 lg:pt-0">
+            <h1 className="mx-auto max-w-3xl text-[17px] font-extrabold leading-[1.3] tracking-tight sm:text-[24px] lg:max-w-4xl lg:text-[24px]">
               {t.heroTitle}
             </h1>
           </section>
 
           {/* Paste card — V3 console window */}
-          <section className="xm-card mx-auto max-w-3xl overflow-hidden !rounded-[18px] !p-0 lg:max-w-4xl">
+          <section className="xm-card xm-home-card mx-auto max-w-3xl overflow-hidden !rounded-[18px] !p-0 lg:max-w-4xl">
             <div className="xm-console-bar">
               <span className="xm-dot xm-dot-r" aria-hidden />
               <span className="xm-dot xm-dot-y" aria-hidden />
               <span className="xm-dot xm-dot-g" aria-hidden />
-              <span className="ml-2 flex-1 truncate">xolvemail — bulk-fetch</span>
+              <span className="ml-2 flex-1 truncate">xolveinbox — bulk-fetch</span>
               <span style={{ color: lineCount > 50 ? "var(--xm-danger)" : undefined }}>
                 {lineCount}/50
               </span>
@@ -789,7 +664,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
           {/* How to use */}
           <section className="mx-auto mt-12 max-w-4xl">
             <h2 className="mb-4 text-[22px] font-extrabold tracking-tight sm:text-2xl">{t.howTitle}</h2>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               {t.howSteps.map((step) => (
                 <article key={step.title} className="xm-card xm-info p-5">
                   <h3 className="mb-1.5 text-[15px] font-bold">
@@ -867,340 +742,24 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
             </div>
           </section>
 
-          <section className="mt-6">
-            <h2 className="mb-4 text-[22px] font-extrabold tracking-tight sm:text-2xl">{t.relatedTitle}</h2>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                { name: "Temp Mail", href: "/temp-mail", desc: t.toolTempMailDesc },
-                { name: "2FA Generator", href: "/2fa", desc: t.tool2faDesc },
-                { name: "FB UID Check", href: "/fb-uid", desc: t.toolFbUidDesc },
-                { name: "Gmail Checker", href: "/gmail-checker", desc: t.toolGmailDesc },
-              ].map((tool) => (
-                <Link key={tool.href} href={tool.href} className="xm-card xm-info block p-5 text-center">
-                  <p className="text-sm font-bold">{tool.name}</p>
-                  <p className="mt-1.5 text-xs leading-relaxed" style={{ color: "var(--xm-muted)" }}>
-                    {tool.desc}
-                  </p>
-                  <p className="mt-2 text-xs font-bold" style={{ color: "var(--xm-primary)" }}>
-                    {t.openTool}
-                  </p>
-                </Link>
-              ))}
-            </div>
-          </section>
-        </>
-      )}
-
-      {tab === "history" && (
-        <section className="xm-card p-4 sm:p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-bold">{t.history}</h2>
-            {history.length > 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  setHistory([]);
-                  localStorage.removeItem(HISTORY_KEY);
-                }}
-                className="xm-chip px-3 py-1.5 text-xs"
-              >
-                {t.clearHistory}
-              </button>
-            )}
-          </div>
-          {history.length === 0 ? (
-            <p className="py-6 text-center text-sm" style={{ color: "var(--xm-muted)" }}>
-              {t.historyEmpty}
-            </p>
-          ) : (
-            <ul className="divide-y" style={{ borderColor: "var(--xm-border)" }}>
-              {history.map((item, i) => (
-                <li key={`${item.at}-${i}`} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold">{item.emailMasked}</p>
-                    <p className="text-xs" style={{ color: "var(--xm-muted)" }}>
-                      {new Date(item.at).toLocaleString(lang === "bn" ? "bn-BD" : "en-GB")}
-                      {item.senderDomain ? ` · ${item.senderDomain}` : ""}
-                    </p>
-                  </div>
-                  <span
-                    className="shrink-0 rounded-full px-2.5 py-1 text-xs font-bold"
-                    style={{
-                      background: "var(--xm-soft)",
-                      color: item.status === "success" ? "var(--xm-primary)" : "var(--xm-danger)",
-                    }}
-                  >
-                    {item.status === "success" ? "✓" : "✕"} {item.status.replace(/_/g, " ")}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
-
-      {tab === "accounts" && (
-        <section className="xm-card p-4 sm:p-5">
-          <h2 className="text-lg font-extrabold">{ACCOUNTS_COPY[lang].title}</h2>
-          <p
-            className="mt-3 rounded-xl px-3.5 py-2.5 text-[13px] font-semibold leading-relaxed"
-            style={{ background: "var(--xm-warn-bg)", color: "var(--xm-warn-ink)" }}
-            role="note"
-          >
-            {ACCOUNTS_COPY[lang].warning}
-          </p>
-
-          <label htmlFor="save-accounts-input" className="mb-2 mt-4 block text-sm font-bold">
-            {ACCOUNTS_COPY[lang].addLabel}
-          </label>
-          <textarea
-            id="save-accounts-input"
-            value={saveInput}
-            onChange={(e) => setSaveInput(e.target.value)}
-            placeholder={ACCOUNTS_COPY[lang].placeholder}
-            rows={3}
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-            className="xm-input xm-mono w-full resize-y p-3 text-[13px] leading-relaxed"
-          />
-          <div className="mt-2.5 flex flex-wrap items-center gap-2">
-            <button type="button" onClick={saveAccountsFromInput} className="xm-btn-primary px-5 py-2.5 text-sm">
-              {ACCOUNTS_COPY[lang].save}
-            </button>
-            <button
-              type="button"
-              onClick={async () => {
-                try {
-                  const clip = await navigator.clipboard.readText();
-                  if (clip) setSaveInput(clip);
-                } catch {
-                  /* clipboard unavailable */
-                }
-              }}
-              className="xm-sm-btn"
-            >
-              {t.paste}
-            </button>
-            {saveMsg && (
-              <span className="text-[13px] font-semibold" style={{ color: "var(--xm-primary)" }} role="status">
-                {saveMsg}
-              </span>
-            )}
-          </div>
-
-          {savedAccounts.length === 0 ? (
-            <div className="mt-6 py-6 text-center">
-              <div className="mb-2 text-4xl" aria-hidden>▦</div>
-              <h3 className="text-base font-bold">{ACCOUNTS_COPY[lang].emptyTitle}</h3>
-              <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed" style={{ color: "var(--xm-muted)" }}>
-                {ACCOUNTS_COPY[lang].emptyBody}
-              </p>
-            </div>
-          ) : (
-            <>
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-bold">{ACCOUNTS_COPY[lang].count(savedAccounts.length)}</p>
-                <div className="flex gap-2">
-                  <button type="button" onClick={() => useSavedAccounts(savedAccounts)} className="xm-sm-btn">
-                    {ACCOUNTS_COPY[lang].useAll}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => persistSaved([])}
-                    className="xm-sm-btn"
-                    style={{ color: "var(--xm-danger)" }}
-                  >
-                    {ACCOUNTS_COPY[lang].clearAll}
-                  </button>
-                </div>
-              </div>
-              <ul className="mt-2.5 space-y-1.5">
-                {savedAccounts.map((a) => (
-                  <li
-                    key={a.email.toLowerCase()}
-                    className="flex flex-wrap items-center gap-1.5 rounded-xl px-2.5 py-2"
-                    style={{ background: "var(--xm-bg)", border: "1px solid var(--xm-border)" }}
-                  >
-                    <span className="min-w-0 flex-1 truncate text-xs font-semibold">{maskEmail(a.email)}</span>
-                    <button
-                      type="button"
-                      onClick={() => useSavedAccounts([a])}
-                      className="xm-sm-btn shrink-0 !px-2.5 !py-1 !text-[11px]"
-                      style={{ color: "var(--xm-primary)" }}
-                    >
-                      {ACCOUNTS_COPY[lang].use}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => copyText(a.email, `saved-email-${a.email}`)}
-                      className="xm-sm-btn shrink-0 !px-2.5 !py-1 !text-[11px]"
-                    >
-                      {copiedKey === `saved-email-${a.email}` ? `✓ ${t.copied}` : `📋 ${t.copyEmail}`}
-                    </button>
-                    {a.password && (
-                      <button
-                        type="button"
-                        onClick={() => copyText(a.password as string, `saved-pw-${a.email}`)}
-                        className="xm-sm-btn shrink-0 !px-2.5 !py-1 !text-[11px]"
-                      >
-                        {copiedKey === `saved-pw-${a.email}` ? `✓ ${t.copied}` : `🔑 ${t.copyPassword}`}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        persistSaved(savedAccounts.filter((x) => x.email.toLowerCase() !== a.email.toLowerCase()))
-                      }
-                      className="xm-sm-btn shrink-0 !px-2.5 !py-1 !text-[11px]"
-                      style={{ color: "var(--xm-danger)" }}
-                      aria-label={`${ACCOUNTS_COPY[lang].remove} ${maskEmail(a.email)}`}
-                    >
-                      {ACCOUNTS_COPY[lang].remove}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </section>
-      )}
-
-      {tab === "settings" && (
-        <section className="xm-card p-4 sm:p-5">
-          <h2 className="mb-4 text-base font-bold">{t.settings}</h2>
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold">{t.language}</span>
-              <div className="flex gap-2">
-                {(["bn", "en"] as Lang[]).map((l) => (
-                  <button
-                    key={l}
-                    type="button"
-                    onClick={() => setLang(l)}
-                    className="rounded-full px-4 py-1.5 text-sm font-bold"
-                    style={
-                      lang === l
-                        ? { background: "var(--xm-primary)", color: "var(--xm-primary-ink)" }
-                        : { background: "var(--xm-soft)", color: "var(--xm-primary)" }
-                    }
-                  >
-                    {l === "bn" ? "বাংলা" : "English"}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold">{t.theme}</span>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setDark(false)}
-                  className="rounded-full px-4 py-1.5 text-sm font-bold"
-                  style={
-                    !dark
-                      ? { background: "var(--xm-primary)", color: "var(--xm-primary-ink)" }
-                      : { background: "var(--xm-soft)", color: "var(--xm-primary)" }
-                  }
-                >
-                  ☀ {t.light}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDark(true)}
-                  className="rounded-full px-4 py-1.5 text-sm font-bold"
-                  style={
-                    dark
-                      ? { background: "var(--xm-primary)", color: "var(--xm-primary-ink)" }
-                      : { background: "var(--xm-soft)", color: "var(--xm-primary)" }
-                  }
-                >
-                  ☾ {t.dark}
-                </button>
-              </div>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold">{t.history}</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setHistory([]);
-                  localStorage.removeItem(HISTORY_KEY);
-                }}
-                className="xm-chip px-4 py-1.5 text-sm"
-              >
-                {t.clearHistory}
-              </button>
-            </div>
-            <div
-              className="rounded-2xl p-4"
-              style={{ background: "var(--xm-soft)" }}
-            >
-              <h3 className="mb-1 text-sm font-bold">🔒 {t.securityTitle}</h3>
-              <p className="text-sm leading-relaxed" style={{ color: "var(--xm-muted)" }}>
-                {t.securityBody}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/privacy" className="xm-chip px-4 py-2 text-sm">{t.privacy}</Link>
-              <Link href="/terms" className="xm-chip px-4 py-2 text-sm">{t.terms}</Link>
-            </div>
-          </div>
-        </section>
-      )}
-
+          <AllToolsGrid lang={lang} />
       <footer className="mt-10 border-t pt-5 text-center" style={{ borderColor: "var(--xm-border)" }}>
         <nav className="mb-2 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm font-semibold" aria-label="Footer">
           <Link href="/privacy">{t.privacy}</Link>
           <Link href="/terms">{t.terms}</Link>
         </nav>
         <p className="text-sm font-bold">
-          XolveMail — A{" "}
+          XolveInbox — by{" "}
           <a href="https://xolvekart.netlify.app" target="_blank" rel="noopener noreferrer" style={{ color: "var(--xm-primary)" }}>
             XolveKart
-          </a>{" "}
-          Tool
+          </a>
         </p>
         <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed" style={{ color: "var(--xm-muted)" }}>
-          © {new Date().getFullYear()} XolveMail · {t.footerNote}
+          © {new Date().getFullYear()} XolveInbox · {t.footerNote}
         </p>
       </footer>
 
-      {/* Mobile bottom nav */}
-      <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-md md:hidden"
-        style={{
-          background: "color-mix(in srgb, var(--xm-card) 90%, transparent)",
-          borderColor: "var(--xm-border)",
-          paddingBottom: "env(safe-area-inset-bottom)",
-        }}
-        aria-label="Main"
-      >
-        <div className="mx-auto grid max-w-md grid-cols-4">
-          {tabs.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id)}
-              className="relative flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold"
-              style={{ color: tab === item.id ? "var(--xm-primary)" : "var(--xm-muted)" }}
-              aria-current={tab === item.id ? "page" : undefined}
-            >
-              {tab === item.id && (
-                <span
-                  className="absolute -top-px h-[3px] w-7 rounded-full"
-                  style={{ background: "var(--xm-primary)", boxShadow: "0 0 12px var(--xm-primary)" }}
-                  aria-hidden
-                />
-              )}
-              <span className="text-lg leading-none" aria-hidden>
-                {item.icon}
-              </span>
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <MobileBottomNav current="/" lang={lang} />
 
       {/* Preview modal — plain text only, never raw HTML */}
       {preview && (

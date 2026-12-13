@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { STRINGS, type Lang } from "@/lib/i18n";
 import { usePrefs } from "@/lib/use-prefs";
+import { MobileBottomNav, SettingsMenu } from "@/components/ToolNav";
 
 export interface InfoSection {
   heading: string;
@@ -27,7 +28,7 @@ export default function InfoPage({ bn, en }: { bn: InfoContent; en: InfoContent 
 
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 pb-14">
+    <main className="mx-auto w-full max-w-3xl px-4 pb-28 lg:pb-14">
       <header className="xm-header -mx-4 mb-5 px-4"><div className="mx-auto flex h-[62px] max-w-3xl items-center justify-between gap-3">
         <Link href="/" className="flex items-center gap-3">
           <span className="xm-mono text-lg font-bold" style={{ color: "var(--xm-primary)" }} aria-hidden>
@@ -35,7 +36,7 @@ export default function InfoPage({ bn, en }: { bn: InfoContent; en: InfoContent 
           </span>
           <span>
             <span className="xm-mono block text-lg font-bold leading-tight">
-              Xolve<span style={{ color: "var(--xm-primary)" }}>Mail</span>{" "}
+              Xolve<span style={{ color: "var(--xm-primary)" }}>Inbox</span>{" "}
               <span className="xm-cursor-blink" aria-hidden />
             </span>
             <span className="block text-xs sm:text-sm" style={{ color: "var(--xm-muted)" }}>
@@ -60,6 +61,7 @@ export default function InfoPage({ bn, en }: { bn: InfoContent; en: InfoContent 
           >
             {dark ? "☀" : "☾"}
           </button>
+          <SettingsMenu lang={lang} dark={dark} setLang={setLang} setDark={setDark} />
         </div>
         </div>
       </header>
@@ -111,10 +113,17 @@ export default function InfoPage({ bn, en }: { bn: InfoContent; en: InfoContent 
           <Link href="/privacy">{t.privacy}</Link>
           <Link href="/terms">{t.terms}</Link>
         </nav>
+        <p className="mb-1 text-sm font-bold">
+          XolveInbox — by{" "}
+          <a href="https://xolvekart.netlify.app" target="_blank" rel="noopener noreferrer" style={{ color: "var(--xm-primary)" }}>
+            XolveKart
+          </a>
+        </p>
         <p className="mx-auto max-w-md text-xs leading-relaxed" style={{ color: "var(--xm-muted)" }}>
-          © {new Date().getFullYear()} XolveMail · {t.footerNote}
+          © {new Date().getFullYear()} XolveInbox · {t.footerNote}
         </p>
       </footer>
+      <MobileBottomNav current={null} lang={lang} />
     </main>
   );
 }

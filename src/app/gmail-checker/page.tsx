@@ -42,7 +42,7 @@ export default function GmailCheckerPage() {
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      name: "XolveMail Gmail / Email Checker",
+      name: "XolveInbox Gmail / Email Checker",
       url: `${base}/gmail-checker`,
       applicationCategory: "UtilitiesApplication",
       operatingSystem: "Any",
