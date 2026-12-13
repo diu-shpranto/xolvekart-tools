@@ -36,41 +36,123 @@ function ToolCardLink({
       href={tool.href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      className={`flex items-start gap-3 rounded-2xl border text-left transition-colors ${
-        prominent ? "p-4" : "p-3"
+      data-active={active}
+      title={tool.desc[lang]}
+      className={`xm-menu-item flex min-w-0 items-center gap-2.5 rounded-xl text-left ${
+        prominent ? "min-h-[60px] px-3 py-2.5" : "min-h-[52px] px-2.5 py-2"
       }`}
-      style={{
-        background: prominent ? "var(--xm-soft)" : "var(--xm-surface2)",
-        borderColor: active ? "var(--xm-primary)" : "var(--xm-border)",
-        boxShadow: active ? "0 0 0 1px var(--xm-primary)" : undefined,
-      }}
+      style={prominent && !active ? { background: "var(--xm-soft)" } : undefined}
     >
       <span
         aria-hidden
-        className={`xm-mono flex flex-none items-center justify-center rounded-xl font-bold ${
-          prominent ? "h-11 w-11 text-lg" : "h-9 w-9 text-[15px]"
+        className={`xm-menu-tile xm-mono flex flex-none items-center justify-center rounded-[10px] font-bold ${
+          prominent ? "h-10 w-10 text-base" : "h-9 w-9 text-sm"
         }`}
-        style={{ background: "var(--xm-card)", color: "var(--xm-primary)" }}
       >
         {tool.icon}
       </span>
-      <span className="min-w-0">
-        <span className={`block font-bold leading-tight ${prominent ? "text-[15px]" : "text-sm"}`}>
+      <span className="min-w-0 flex-1">
+        <span
+          className={`block truncate font-bold leading-tight ${
+            prominent ? "text-[15px]" : "text-[13.5px]"
+          }`}
+        >
           {tool.name[lang]}
-          {active && (
-            <span className="ml-1.5 text-xs" style={{ color: "var(--xm-primary)" }}>
-              ●
-            </span>
-          )}
         </span>
         <span
-          className="mt-0.5 block text-xs leading-snug"
+          className="mt-0.5 block truncate text-[11.5px] leading-tight"
           style={{ color: "var(--xm-muted)" }}
         >
           {tool.desc[lang]}
         </span>
       </span>
+      {active ? (
+        <span
+          aria-hidden
+          className="flex h-5 w-5 flex-none items-center justify-center rounded-full text-[11px] font-bold"
+          style={{ background: "var(--xm-primary)", color: "var(--xm-primary-ink)" }}
+        >
+          ✓
+        </span>
+      ) : (
+        <span aria-hidden className="flex-none text-sm lg:hidden" style={{ color: "var(--xm-muted)" }}>
+          ›
+        </span>
+      )}
     </Link>
+  );
+}
+
+function GroupHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <p
+      className="xm-mono mb-1.5 flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.1em]"
+      style={{ color: "var(--xm-muted)" }}
+    >
+      {children}
+      <span className="h-px flex-1" style={{ background: "var(--xm-border)" }} aria-hidden />
+    </p>
+  );
+}
+
+
+/** CodeByXolve brand lockup used in the More menu + mobile sheet. */
+function BrandLockup({ size = "md" }: { size?: "md" | "lg" }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <span
+        aria-hidden
+        className={`xm-mono flex flex-none items-center justify-center rounded-[10px] font-bold ${
+          size === "lg" ? "h-10 w-10 text-lg" : "h-9 w-9 text-base"
+        }`}
+        style={{ background: "var(--xm-primary)", color: "var(--xm-primary-ink)" }}
+      >
+        &gt;
+      </span>
+      <span className="min-w-0 leading-tight">
+        <span className={`xm-mono block truncate font-bold ${size === "lg" ? "text-[17px]" : "text-[15px]"}`}>
+          CodeBy<span style={{ color: "var(--xm-primary)" }}>Xolve</span>
+        </span>
+        <span className="block truncate text-[11px] font-semibold" style={{ color: "var(--xm-muted)" }}>
+          by XolveKart
+        </span>
+      </span>
+    </span>
+  );
+}
+
+/** Brand footer strip: CodeByXolve mark + main-tool shortcut. */
+function MenuBrandFooter({
+  lang,
+  onNavigate,
+}: {
+  lang: Lang;
+  onNavigate?: () => void;
+}) {
+  return (
+    <div
+      className="mt-2.5 flex items-center justify-between gap-3 border-t px-1 pt-2.5"
+      style={{ borderColor: "var(--xm-border)" }}
+    >
+      <p className="xm-mono min-w-0 truncate text-[11.5px] font-bold">
+        <span style={{ color: "var(--xm-primary)" }} aria-hidden>
+          &gt;{" "}
+        </span>
+        CodeBy<span style={{ color: "var(--xm-primary)" }}>Xolve</span>
+        <span className="font-semibold" style={{ color: "var(--xm-muted)" }}>
+          {" "}
+          — by XolveKart
+        </span>
+      </p>
+      <Link
+        href="/"
+        onClick={onNavigate}
+        className="flex min-h-[44px] lg:min-h-[36px] flex-none items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-bold"
+        style={{ background: "var(--xm-primary)", color: "var(--xm-primary-ink)" }}
+      >
+        <span aria-hidden>⚡</span> Outlook Code
+      </Link>
+    </div>
   );
 }
 
@@ -146,18 +228,27 @@ export default function ToolNav({
           <div
             role="menu"
             aria-label={ALL_TOOLS_LABEL[lang]}
-            className="xm-card xm-appear absolute right-0 top-[calc(100%+10px)] z-50 w-[540px] max-w-[90vw] p-4"
-            style={{ boxShadow: "0 20px 48px rgba(4, 20, 13, 0.24)" }}
+            className="xm-card xm-appear xm-menu-scroll absolute right-0 top-[calc(100%+10px)] z-50 w-[560px] max-w-[92vw] overflow-y-auto p-3.5"
+            style={{
+              boxShadow: "0 24px 56px rgba(4, 20, 13, 0.28)",
+              maxHeight: "calc(100dvh - 96px)",
+              borderRadius: 18,
+            }}
           >
+            <div
+              className="mb-2.5 flex items-center justify-between gap-3 border-b px-1 pb-2.5"
+              style={{ borderColor: "var(--xm-border)" }}
+            >
+              <BrandLockup />
+              <p className="flex-none text-right text-[11px] font-semibold leading-tight" style={{ color: "var(--xm-muted)" }}>
+                {ALL_TOOLS_LABEL[lang]}
+                <span className="block">{lang === "bn" ? "সব ফ্রি · signup লাগবে না" : "All free · no signup"}</span>
+              </p>
+            </div>
             {GROUP_ORDER.filter((g) => g !== "main").map((group) => (
-              <div key={group} className="mb-3 last:mb-0">
-                <p
-                  className="xm-mono mb-2 text-[11px] font-bold uppercase tracking-[0.08em]"
-                  style={{ color: "var(--xm-muted)" }}
-                >
-                  {GROUP_LABELS[group][lang]}
-                </p>
-                <div className="grid grid-cols-2 gap-2">
+              <div key={group} className="mb-2.5 last:mb-0">
+                <GroupHeading>{GROUP_LABELS[group][lang]}</GroupHeading>
+                <div className="grid grid-cols-2 gap-1">
                   {toolsByGroup(group).map((tool) => (
                     <ToolCardLink
                       key={tool.href}
@@ -170,6 +261,7 @@ export default function ToolNav({
                 </div>
               </div>
             ))}
+            <MenuBrandFooter lang={lang} onNavigate={() => setOpen(false)} />
           </div>
         )}
       </div>
@@ -291,25 +383,23 @@ export function MobileBottomNav({
               style={{ background: "var(--xm-border)" }}
               aria-hidden
             />
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-lg font-extrabold">{ALL_TOOLS_LABEL[lang]}</h2>
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="min-w-0">
+                <BrandLockup size="lg" />
+                <span className="sr-only">{ALL_TOOLS_LABEL[lang]}</span>
+              </h2>
               <button
                 type="button"
                 onClick={() => setSheetOpen(false)}
-                className="xm-sm-btn"
+                className="xm-sm-btn flex h-11 w-11 items-center justify-center text-base"
                 aria-label={STRINGS[lang].close}
               >
                 ✕
               </button>
             </div>
 
-            <p
-              className="xm-mono mb-2 text-[11px] font-bold uppercase tracking-[0.08em]"
-              style={{ color: "var(--xm-muted)" }}
-            >
-              {GROUP_LABELS.main[lang]}
-            </p>
-            <div className="mb-2 grid gap-2">
+            <GroupHeading>{GROUP_LABELS.main[lang]}</GroupHeading>
+            <div className="mb-1 grid gap-1">
               {PROMINENT_TOOLS.map((tool) => (
                 <ToolCardLink
                   key={tool.href}
@@ -321,7 +411,7 @@ export function MobileBottomNav({
                 />
               ))}
             </div>
-            <div className="mb-4 grid gap-2">
+            <div className="mb-4 grid gap-1">
               {toolsByGroup("main")
                 .filter((t) => !PROMINENT_TOOLS.some((p) => p.href === t.href))
                 .map((tool) => (
@@ -337,13 +427,8 @@ export function MobileBottomNav({
 
             {GROUP_ORDER.filter((g) => g !== "main").map((group) => (
               <div key={group} className="mb-4 last:mb-0">
-                <p
-                  className="xm-mono mb-2 text-[11px] font-bold uppercase tracking-[0.08em]"
-                  style={{ color: "var(--xm-muted)" }}
-                >
-                  {GROUP_LABELS[group][lang]}
-                </p>
-                <div className="grid grid-cols-2 gap-2">
+                <GroupHeading>{GROUP_LABELS[group][lang]}</GroupHeading>
+                <div className="grid gap-1">
                   {toolsByGroup(group).map((tool) => (
                     <ToolCardLink
                       key={tool.href}
@@ -356,6 +441,7 @@ export function MobileBottomNav({
                 </div>
               </div>
             ))}
+            <MenuBrandFooter lang={lang} onNavigate={() => setSheetOpen(false)} />
           </div>
         </div>
       )}

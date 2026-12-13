@@ -110,6 +110,42 @@ summary:focus-visible {
   box-shadow: var(--xm-shadow);
 }
 
+/* More-menu items: compact rows, hover lift, active highlight. */
+.xm-menu-item {
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.xm-menu-item:hover {
+  background: var(--xm-soft);
+  border-color: var(--xm-border);
+}
+.xm-menu-item:hover .xm-menu-tile {
+  background: var(--xm-primary);
+  color: var(--xm-primary-ink);
+}
+.xm-menu-item[data-active="true"] {
+  background: var(--xm-soft);
+  border-color: color-mix(in srgb, var(--xm-primary) 45%, transparent);
+}
+.xm-menu-tile {
+  background: var(--xm-soft);
+  color: var(--xm-primary);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.xm-menu-item[data-active="true"] .xm-menu-tile {
+  background: var(--xm-primary);
+  color: var(--xm-primary-ink);
+}
+.xm-menu-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--xm-border) transparent;
+}
+.xm-menu-scroll::-webkit-scrollbar { width: 6px; }
+.xm-menu-scroll::-webkit-scrollbar-thumb {
+  background: var(--xm-border);
+  border-radius: 999px;
+}
+
 .xm-info {
   transition: border-color 0.25s ease, transform 0.25s ease;
 }
