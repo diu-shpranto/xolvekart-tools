@@ -71,7 +71,7 @@ export const STRINGS = {
     daysAgo: "দিন আগে",
     heroTitle: "Outlook ও Hotmail থেকে code নিন — verification code ফ্রি",
     heroSub:
-      "Account line paste করুন, কয়েক সেকেন্ডে OTP code পান। একসাথে ৫০টা account পর্যন্ত bulk fetch, password কখনো নেওয়া হয় না, কিছুই সংরক্ষণ করা হয় না।",
+      "Account line paste করুন, কয়েক সেকেন্ডে verification code পান। একসাথে ৫০টা account, ফ্রি, password server-এ যায় না।",
     freeBadge: "ফ্রি · Login লাগবে না",
     howTitle: "Outlook/Hotmail থেকে code কীভাবে পাবেন (get code)",
     howSteps: [
@@ -81,8 +81,7 @@ export const STRINGS = {
     ],
     whyTitle: "কেন নিরাপদ",
     whyItems: [
-      "Password কখনো চাওয়া হয় না — API password field পাঠালে সরাসরি reject করে।",
-      "পুরোনো ফরম্যাটের password শুধু আপনার ব্রাউজার tab-এর memory-তে থাকে যাতে copy করতে পারেন — server পর্যন্ত পৌঁছায় না, কোথাও সংরক্ষণও হয় না।",
+      "Password server-এ কখনো যায় না — পুরোনো ফরম্যাটের password শুধু আপনার ব্রাউজারেই থাকে copy করার জন্য।",
       "Token, code বা email body কোথাও সংরক্ষণ বা log করা হয় না — request শেষ হলেই শেষ।",
       "শুধু Microsoft-এর অফিসিয়াল পদ্ধতিতেই mail পড়া হয়।",
     ],
@@ -90,10 +89,8 @@ export const STRINGS = {
     featureItems: [
       "Bulk fetch — একসাথে ৫০টা account, live progress সহ",
       "Inbox + Junk folder দুটোই check",
-      "Sender ও সময় অনুযায়ী filter — পুরোনো code আলাদা করা সহজ",
       "Wait-for-code: code না এলে ২ মিনিট পর্যন্ত নিজে নিজে অপেক্ষা",
       "ব্যর্থ account এক click-এ retry",
-      "বাংলা / English, dark / light mode",
     ],
     faqTitle: "সাধারণ প্রশ্ন",
     faqs: [
@@ -102,7 +99,7 @@ export const STRINGS = {
       { q: "আমার token কি সংরক্ষণ করা হয়?", a: "না। Token শুধু ওই একটা request-এর জন্য Microsoft-এর কাছে পাঠানো হয়, তারপর ফেলে দেওয়া হয়। Database-এ কিছুই রাখা হয় না, log-এও token/code লেখা হয় না।" },
       { q: "কোন কোন email চলবে?", a: "Hotmail, Outlook ও Live (personal Microsoft account) চলবে, যদি refresh token-টা ঠিক থাকে। Token expired হলে নতুন token লাগবে — সেটা status-এ দেখিয়ে দেওয়া হয়।" },
       { q: "Outlook/Hotmail inbox থেকে verification code কীভাবে পাব?", a: "Account line (email|refresh_token|client_id) paste করে “কোড নিন” চাপুন — Inbox ও Junk থেকে সবচেয়ে নতুন Hotmail/Outlook verification code খুঁজে sender ও সময়সহ দেখানো হবে। একসাথে ৫০টা account পর্যন্ত চলবে, সম্পূর্ণ ফ্রি।" },
-      { q: "Code আসছে না কেন?", a: "আগে নিশ্চিত করুন verification email-টা সত্যিই পাঠানো হয়েছে। তারপর সময় filter বাড়িয়ে আবার চেষ্টা করুন, অথবা wait-for-code চালু করে দিন — ২ মিনিট পর্যন্ত নিজে নিজে খুঁজবে। Junk folder-ও check করা হয়।" },
+      { q: "Code আসছে না কেন?", a: "আগে নিশ্চিত করুন verification email-টা সত্যিই পাঠানো হয়েছে। তারপর আবার চেষ্টা করুন, অথবা wait-for-code চালু করে দিন — ২ মিনিট পর্যন্ত নিজে নিজে খুঁজবে। Junk folder-ও check করা হয়।" },
     ],
     shareTitle: "বন্ধুদের সাথে share করুন",
     copyLink: "Link copy করুন",
@@ -196,7 +193,7 @@ export const STRINGS = {
     daysAgo: "d ago",
     heroTitle: "Get code from Outlook & Hotmail — free verification code",
     heroSub:
-      "Paste your account lines and get the OTP code in seconds. Bulk fetch up to 50 accounts at once — passwords are never collected and nothing is stored.",
+      "Paste your account line and get the verification code in seconds. Up to 50 accounts at once, free, password never sent to the server.",
     freeBadge: "Free · No login needed",
     howTitle: "How to get code from Outlook / Hotmail",
     howSteps: [
@@ -206,8 +203,7 @@ export const STRINGS = {
     ],
     whyTitle: "Why it is safe",
     whyItems: [
-      "Passwords are never asked for — the API rejects any request that contains a password field.",
-      "In the legacy format, the password stays only in your browser tab memory so you can copy it — it never reaches the server and is never stored.",
+      "Passwords never reach the server — in the legacy format the password stays only in your browser so you can copy it.",
       "Tokens, codes and email bodies are never stored or logged — they end with the request.",
       "Mail is read only through Microsoft's official method.",
     ],
@@ -215,10 +211,8 @@ export const STRINGS = {
     featureItems: [
       "Bulk fetch — up to 50 accounts at once with live progress",
       "Inbox + Junk folder both checked",
-      "Sender and time filters to separate old codes",
       "Wait-for-code: keeps checking for up to 2 minutes",
       "One-click retry for failed accounts",
-      "Bangla / English, dark / light mode",
     ],
     faqTitle: "Frequently asked questions",
     faqs: [
@@ -227,7 +221,7 @@ export const STRINGS = {
       { q: "Is my token stored?", a: "No. The token is only sent to Microsoft for that single request and then discarded. Nothing is kept in a database and tokens/codes are never written to logs." },
       { q: "Which emails work?", a: "Hotmail, Outlook and Live (personal Microsoft accounts) work as long as the refresh token is valid. If the token has expired, the status will tell you a fresh token is needed." },
       { q: "How do I get the verification code from my Outlook/Hotmail inbox?", a: "Paste your account line (email|refresh_token|client_id) and tap Get codes — the newest Hotmail/Outlook verification code is fetched from Inbox and Junk and shown with its sender and time. Works in bulk for up to 50 accounts, completely free." },
-      { q: "Why is no code showing?", a: "First make sure the verification email was actually sent. Then widen the time filter and retry, or turn on wait-for-code so it keeps checking for up to 2 minutes. The Junk folder is checked too." },
+      { q: "Why is no code showing?", a: "First make sure the verification email was actually sent. Then retry, or turn on wait-for-code so it keeps checking for up to 2 minutes. The Junk folder is checked too." },
     ],
     shareTitle: "Share with friends",
     copyLink: "Copy link",

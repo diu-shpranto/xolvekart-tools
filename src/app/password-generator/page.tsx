@@ -5,7 +5,7 @@ import { toolJsonLd, toolMetadata, type ToolSeo } from "@/lib/tool-seo";
 const SEO: ToolSeo = {
   path: "/password-generator",
   title: "Password Generator \u2014 Strong Random Password Free",
-  description: "Free strong password generator: 8–64 characters, lowercase/uppercase/digits/symbols, entropy strength meter. Generated in your browser with crypto.getRandomValues — never sent or stored. শক্তিশালী পাসওয়ার্ড তৈরি করুন ফ্রি।",
+  description: "Free strong password generator: 8–64 characters, lowercase/uppercase/digits/symbols, entropy strength meter. Generated in your browser — never sent or stored. শক্তিশালী পাসওয়ার্ড তৈরি করুন ফ্রি।",
   keywords: ["password generator", "strong password generator", "random password", "secure password", "পাসওয়ার্ড জেনারেটর"],
   appName: "CodeByXolve Password Generator",
   faqs: [

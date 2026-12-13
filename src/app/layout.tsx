@@ -2,7 +2,10 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Hind_Siliguri, Inter } from "next/font/google";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
-import PwaInstall from "@/components/PwaInstall";
+import dynamic from "next/dynamic";
+import AwayReload from "@/components/AwayReload";
+
+const PwaInstall = dynamic(() => import("@/components/PwaInstall"));
 import "./globals.css";
 
 const base = siteUrl();
@@ -84,6 +87,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         {children}
+        <AwayReload />
         <PwaInstall />
         {gaId && (
           <>

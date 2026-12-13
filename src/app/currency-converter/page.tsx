@@ -5,7 +5,7 @@ import { toolJsonLd, toolMetadata, type ToolSeo } from "@/lib/tool-seo";
 const SEO: ToolSeo = {
   path: "/currency-converter",
   title: "Currency Converter \u2014 USD to BDT, Riyal, Dirham Live Rate",
-  description: "Free currency converter with live rates: USD to BDT (Taka), SAR, AED, EUR, GBP, INR and more. Rates from open.er-api.com, updated daily — never fake rates. ডলার টাকা রেট লাইভ।",
+  description: "Free currency converter with live rates: USD to BDT (Taka), SAR, AED, EUR, GBP, INR and more. Live rates updated daily. ডলার টাকা রেট লাইভ।",
   keywords: ["currency converter", "usd to bdt", "dollar to taka rate", "sar to bdt", "aed to bdt", "ডলার রেট"],
   appName: "CodeByXolve Currency Converter",
   faqs: [

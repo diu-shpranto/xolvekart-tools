@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   description:
     "CodeByXolve terms: free public tool, only your own or authorized mailboxes, fair-use rate limits, no affiliation with Microsoft.",
   alternates: { canonical: "/terms" },
+  openGraph: { type: "website", title: "Terms of Use | CodeByXolve", url: "/terms", locale: "bn_BD" },
+  twitter: { card: "summary", title: "Terms of Use | CodeByXolve" },
 };
 
 export default function TermsPage() {

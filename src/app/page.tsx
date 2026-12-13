@@ -2,8 +2,6 @@ import Dashboard from "@/components/Dashboard";
 import { STRINGS } from "@/lib/i18n";
 import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
-
 export default function HomePage() {
   const base = siteUrl();
   const jsonLd = {

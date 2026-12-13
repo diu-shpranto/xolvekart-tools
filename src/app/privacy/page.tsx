@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   description:
     "CodeByXolve privacy: passwords never collected, tokens and codes never stored or logged. Only your own or authorized mailboxes.",
   alternates: { canonical: "/privacy" },
+  openGraph: { type: "website", title: "Privacy Policy | CodeByXolve", url: "/privacy", locale: "bn_BD" },
+  twitter: { card: "summary", title: "Privacy Policy | CodeByXolve" },
 };
 
 export default function PrivacyPage() {

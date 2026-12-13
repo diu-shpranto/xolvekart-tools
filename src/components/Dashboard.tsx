@@ -9,7 +9,12 @@ import { sortResultEntries } from "@/lib/result-sort";
 import { filterResultEntries } from "@/lib/result-filter";
 import { filterMessages } from "@/lib/mail-search";
 import ToolNav, { MobileBottomNav, SettingsMenu } from "@/components/ToolNav";
-import AllToolsGrid from "@/components/AllToolsGrid";
+import dynamic from "next/dynamic";
+import { setBusy } from "@/lib/away-reload";
+
+// Below-the-fold grid loads as a separate chunk (still server-rendered
+// for SEO) so first paint only carries the code tool itself.
+const AllToolsGrid = dynamic(() => import("@/components/AllToolsGrid"));
 import type { FetchResult, FetchStatus, MailboxMessage } from "@/lib/types";
 
 type EntryStatus = FetchStatus | "queued" | "running" | "cancelled";
@@ -64,6 +69,13 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
   const runEmailsRef = useRef<Set<string>>(new Set());
   const abortRef = useRef<AbortController | null>(null);
   const t = STRINGS[lang];
+
+  // Tell AwayReload a fetch is running so it never reloads mid-fetch.
+  useEffect(() => {
+    if (!running) return;
+    setBusy(true);
+    return () => setBusy(false);
+  }, [running]);
 
   const parsed = useMemo(() => parseCredentialLines(text), [text]);
   const rawLines = useMemo(() => text.split("\n"), [text]);
