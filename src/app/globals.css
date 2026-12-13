@@ -50,6 +50,8 @@
 html {
   background: var(--xm-bg);
   scroll-behavior: smooth;
+  /* Anchored headings scroll clear of the mobile bottom bar. */
+  scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom));
 }
 
 body {
@@ -85,11 +87,24 @@ body > * {
   color: var(--xm-primary-ink);
 }
 
-button,
-input,
-textarea,
-select {
-  font: inherit;
+/* In @layer base so Tailwind utilities (text-*, font-*) still win on
+   buttons — unlayered, this made the bottom-bar "আরো" button inherit
+   body font-size while the <a> items used their utility size. */
+@layer base {
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+}
+
+/* Mobile bottom bar: identical typography for <a> and <button> items. */
+.xm-bottom-item {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
 }
 button {
   cursor: pointer;

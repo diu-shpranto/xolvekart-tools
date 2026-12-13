@@ -298,7 +298,11 @@ export function MobileBottomNav({
   }, [sheetOpen]);
 
   const itemClass =
-    "relative flex min-w-0 flex-col items-center gap-0.5 px-0.5 py-2 text-[10.5px] font-semibold leading-tight";
+    "xm-bottom-item relative flex h-14 min-w-0 flex-col items-center justify-center gap-1 px-0.5";
+  const iconClass =
+    "flex h-[22px] w-[22px] items-center justify-center text-[19px] leading-none";
+  const labelClass =
+    "flex h-[14px] max-w-full items-center truncate leading-none";
   const activeBar = (
     <span
       className="absolute -top-px h-[3px] w-7 rounded-full"
@@ -318,7 +322,7 @@ export function MobileBottomNav({
         }}
         aria-label="Tools"
       >
-        <div className="mx-auto grid max-w-lg grid-cols-4">
+        <div className="mx-auto grid max-w-lg grid-cols-3">
           {MAIN_TOOLS.map((tool) => {
             const active = tool.href === current;
             return (
@@ -331,10 +335,10 @@ export function MobileBottomNav({
                 style={{ color: active ? "var(--xm-primary)" : "var(--xm-muted)" }}
               >
                 {active && activeBar}
-                <span className="text-[17px] leading-none" aria-hidden>
+                <span className={iconClass} aria-hidden>
                   {tool.icon}
                 </span>
-                <span className="max-w-full truncate">{tool.short[lang]}</span>
+                <span className={labelClass}>{tool.short[lang]}</span>
               </Link>
             );
           })}
@@ -348,10 +352,10 @@ export function MobileBottomNav({
             style={{ color: moreActive ? "var(--xm-primary)" : "var(--xm-muted)" }}
           >
             {moreActive && activeBar}
-            <span className="text-[17px] leading-none" aria-hidden>
+            <span className={iconClass} aria-hidden>
               ⋯
             </span>
-            <span className="max-w-full truncate">{MORE_LABEL[lang]}</span>
+            <span className={labelClass}>{MORE_LABEL[lang]}</span>
           </button>
         </div>
       </nav>
