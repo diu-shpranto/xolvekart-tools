@@ -1,0 +1,21 @@
+# CodeByXolve — by XolveKart
+
+> Free tool to get verification codes (OTP) from Outlook, Hotmail and Live mailboxes. Paste an account line (email|refresh_token|client_id), fetch the latest code in seconds. Bulk up to 50 accounts, no login, password never sent to the server, nothing stored.
+
+## Main tool
+- [Get Code from Outlook & Hotmail](https://codebyxolve.netlify.app/): fetch Outlook/Hotmail verification code and OTP, bulk, free
+- [Temp Mail](https://codebyxolve.netlify.app/temp-mail): free disposable email address and inbox
+
+## Other free tools
+- [Email Extractor](https://codebyxolve.netlify.app/email-extractor)
+- [Duplicate Remover](https://codebyxolve.netlify.app/duplicate-remover)
+- [Password Generator](https://codebyxolve.netlify.app/password-generator)
+- [QR Generator](https://codebyxolve.netlify.app/qr-generator)
+- [Word Counter](https://codebyxolve.netlify.app/word-counter)
+- [Case Converter](https://codebyxolve.netlify.app/case-converter)
+- [Unit Converter](https://codebyxolve.netlify.app/unit-converter)
+- [Currency Converter](https://codebyxolve.netlify.app/currency-converter)
+
+## Policies
+- [Privacy](https://codebyxolve.netlify.app/privacy)
+- [Terms](https://codebyxolve.netlify.app/terms)

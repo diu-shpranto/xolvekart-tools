@@ -58,9 +58,11 @@ export const metadata: Metadata = {
     url: base,
     locale: "bn_BD",
     alternateLocale: ["en_US"],
+    images: [{ url: "/icons/icon-512.png", width: 512, height: 512, alt: "CodeByXolve — Get Code from Outlook & Hotmail" }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: ["/icons/icon-512.png"],
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
@@ -86,6 +88,33 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "Organization",
+                  "@id": `${base}/#organization`,
+                  name: "CodeByXolve",
+                  alternateName: "CodeByXolve — by XolveKart",
+                  url: base,
+                  logo: `${base}/icons/icon-512.png`,
+                  parentOrganization: { "@type": "Organization", name: "XolveKart" },
+                },
+                {
+                  "@type": "WebSite",
+                  "@id": `${base}/#website`,
+                  name: "CodeByXolve",
+                  url: base,
+                  inLanguage: ["bn", "en"],
+                  publisher: { "@id": `${base}/#organization` },
+                },
+              ],
+            }),
+          }}
+        />
         {children}
         <AwayReload />
         <PwaInstall />

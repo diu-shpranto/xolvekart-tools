@@ -29,8 +29,10 @@ export function toolMetadata(seo: ToolSeo): Metadata {
       url,
       locale: "bn_BD",
       alternateLocale: ["en_US"],
+      siteName: "CodeByXolve — by XolveKart",
+      images: [{ url: "/icons/icon-512.png", width: 512, height: 512, alt: seo.appName }],
     },
-    twitter: { card: "summary", title: seo.title, description: seo.description },
+    twitter: { card: "summary_large_image", title: seo.title, description: seo.description, images: ["/icons/icon-512.png"] },
   };
 }
 
@@ -47,6 +49,16 @@ export function toolJsonLd(seo: ToolSeo) {
       description: seo.description,
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       inLanguage: ["bn", "en"],
+      author: { "@type": "Organization", name: "CodeByXolve", url: base },
+      isAccessibleForFree: true,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "CodeByXolve", item: base },
+        { "@type": "ListItem", position: 2, name: seo.appName, item: `${base}${seo.path}` },
+      ],
     },
     {
       "@context": "https://schema.org",
