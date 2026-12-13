@@ -4,7 +4,7 @@ import InfoPage from "@/components/InfoPage";
 export const metadata: Metadata = {
   title: "Terms of Use",
   description:
-    "XolveInbox terms: free public tool, only your own or authorized mailboxes, fair-use rate limits, no affiliation with Microsoft.",
+    "CodeByXolve terms: free public tool, only your own or authorized mailboxes, fair-use rate limits, no affiliation with Microsoft.",
   alternates: { canonical: "/terms" },
 };
 
@@ -13,18 +13,18 @@ export default function TermsPage() {
     <InfoPage
       bn={{
         title: "Terms of Use",
-        intro: "XolveInbox ব্যবহার মানেই নিচের শর্তগুলো মেনে নেওয়া। সহজ ভাষায় লেখা হয়েছে।",
+        intro: "CodeByXolve ব্যবহার মানেই নিচের শর্তগুলো মেনে নেওয়া। সহজ ভাষায় লেখা হয়েছে।",
         sections: [
           {
             heading: "সেবাটা কী",
-            body: "XolveInbox একটি ফ্রি public tool, যা আপনার দেওয়া account line ব্যবহার করে Hotmail/Outlook/Live mailbox থেকে verification code এনে দেয়। কোনো login বা payment লাগে না।",
+            body: "CodeByXolve একটি ফ্রি public tool, যা আপনার দেওয়া account line ব্যবহার করে Hotmail/Outlook/Live mailbox থেকে verification code এনে দেয়। কোনো login বা payment লাগে না।",
           },
           {
             heading: "শুধু অনুমতিপ্রাপ্ত mailbox",
             bullets: [
               "শুধু নিজের mailbox অথবা যার মালিকের স্পষ্ট অনুমতি আছে, সেটাই ব্যবহার করুন।",
               "অন্যের account-এ অনুমতি ছাড়া ঢোকা, code চুরি বা প্রতারণার কাজে ব্যবহার সম্পূর্ণ নিষিদ্ধ।",
-              "আইন ভাঙলে তার দায় সম্পূর্ণ ব্যবহারকারীর; XolveInbox দায়ী নয়।",
+              "আইন ভাঙলে তার দায় সম্পূর্ণ ব্যবহারকারীর; CodeByXolve দায়ী নয়।",
             ],
           },
           {
@@ -33,7 +33,7 @@ export default function TermsPage() {
           },
           {
             heading: "কোনো guarantee নেই",
-            body: "সেবাটি “as is” দেওয়া হয়। Token expired হলে, Microsoft service বন্ধ থাকলে বা code না এলে XolveInbox দায়ী নয়। গুরুত্বপূর্ণ account-এর জন্য অফিসিয়াল Outlook app/web ব্যবহার করাই ভালো।",
+            body: "সেবাটি “as is” দেওয়া হয়। Token expired হলে, Microsoft service বন্ধ থাকলে বা code না এলে CodeByXolve দায়ী নয়। গুরুত্বপূর্ণ account-এর জন্য অফিসিয়াল Outlook app/web ব্যবহার করাই ভালো।",
           },
           {
             heading: "অন্যান্য tool",
@@ -41,7 +41,7 @@ export default function TermsPage() {
           },
           {
             heading: "Microsoft-এর সাথে সম্পর্ক",
-            body: "XolveInbox Microsoft Corporation-এর পণ্য নয় এবং তাদের সাথে যুক্ত বা অনুমোদিত নয়। Outlook, Hotmail ও Microsoft নামগুলো তাদের নিজ নিজ মালিকের trademark।",
+            body: "CodeByXolve Microsoft Corporation-এর পণ্য নয় এবং তাদের সাথে যুক্ত বা অনুমোদিত নয়। Outlook, Hotmail ও Microsoft নামগুলো তাদের নিজ নিজ মালিকের trademark।",
           },
           {
             heading: "শর্ত বদল",
@@ -51,18 +51,18 @@ export default function TermsPage() {
       }}
       en={{
         title: "Terms of Use",
-        intro: "By using XolveInbox you agree to the terms below, written in plain language.",
+        intro: "By using CodeByXolve you agree to the terms below, written in plain language.",
         sections: [
           {
             heading: "What the service is",
-            body: "XolveInbox is a free public tool that uses the account line you provide to fetch verification codes from Hotmail/Outlook/Live mailboxes. No login or payment is required.",
+            body: "CodeByXolve is a free public tool that uses the account line you provide to fetch verification codes from Hotmail/Outlook/Live mailboxes. No login or payment is required.",
           },
           {
             heading: "Authorized mailboxes only",
             bullets: [
               "Only use your own mailbox, or one whose owner has clearly authorized you.",
               "Accessing other people's accounts without permission, stealing codes, or any fraud is strictly prohibited.",
-              "If you break the law, that is entirely your responsibility; XolveInbox is not liable.",
+              "If you break the law, that is entirely your responsibility; CodeByXolve is not liable.",
             ],
           },
           {
@@ -71,7 +71,7 @@ export default function TermsPage() {
           },
           {
             heading: "No guarantees",
-            body: "The service is provided “as is”. XolveInbox is not responsible for expired tokens, Microsoft outages, or codes that do not arrive. For important accounts, prefer the official Outlook app/web.",
+            body: "The service is provided “as is”. CodeByXolve is not responsible for expired tokens, Microsoft outages, or codes that do not arrive. For important accounts, prefer the official Outlook app/web.",
           },
           {
             heading: "Other tools",
@@ -79,7 +79,7 @@ export default function TermsPage() {
           },
           {
             heading: "Relationship with Microsoft",
-            body: "XolveInbox is not a Microsoft product and is not affiliated with or endorsed by Microsoft Corporation. Outlook, Hotmail and Microsoft are trademarks of their respective owners.",
+            body: "CodeByXolve is not a Microsoft product and is not affiliated with or endorsed by Microsoft Corporation. Outlook, Hotmail and Microsoft are trademarks of their respective owners.",
           },
           {
             heading: "Changes to these terms",

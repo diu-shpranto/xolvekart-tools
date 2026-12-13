@@ -18,7 +18,7 @@ const COPY = {
     badge: "ফ্রি · Login লাগবে না · একসাথে ৩০০টা পর্যন্ত",
     title: "Gmail / Email Checker",
     intro:
-      "Email address গুলো paste করুন — format ঠিক আছে কিনা আর domain-এ mail server (MX) আছে কিনা যাচাই করে দেওয়া হবে। Disposable domain আর role address-ও চিহ্নিত করা হয়।",
+      "Email address গুলো paste করুন — Gmail live, verify নাকি disabled তা জানা যাবে, সাথে format, domain-এর mail server (MX), disposable আর role address যাচাই। একবারে ৩০০টা পর্যন্ত, ফ্রি।",
     honestBody: "Format ও domain check হয়। Gmail-এর live/verify/disabled status এলে তা তৃতীয় পক্ষের checking service-এর উত্তর — Gmail address গুলো status জানতে সেখানে পাঠানো হয়, আমরা সংরক্ষণ করি না।",
     pasteLabel: "Email address গুলো paste করুন (এক লাইনে একটা)",
     placeholder:
@@ -97,13 +97,13 @@ const COPY = {
       },
     ],
     disclaimer:
-      "XolveInbox Google/Gmail-এর সাথে যুক্ত নয়। শুধু নিজের বা অনুমতিপ্রাপ্ত email list যাচাইয়ে ব্যবহার করুন।",
+      "CodeByXolve Google/Gmail-এর সাথে যুক্ত নয়। শুধু নিজের বা অনুমতিপ্রাপ্ত email list যাচাইয়ে ব্যবহার করুন।",
   },
   en: {
     badge: "Free · No login · Up to 300 at once",
     title: "Gmail / Email Checker",
     intro:
-      "Paste email addresses and we check whether the format is valid and the domain has a mail server (MX records). Disposable domains and role addresses are flagged too.",
+      "Paste email addresses to check whether each Gmail account is live, verify or disabled — plus format, domain mail server (MX), disposable and role address checks. Up to 300 at once, free.",
     honestBody: "Format and domain are checked. When Gmail live/verify/disabled status is shown, it comes from a third-party checking service — Gmail addresses are sent there to determine status; we store nothing.",
     pasteLabel: "Paste email addresses (one per line)",
     placeholder:
@@ -182,7 +182,7 @@ const COPY = {
       },
     ],
     disclaimer:
-      "XolveInbox is not affiliated with Google/Gmail. Only check email lists you own or are authorized to verify.",
+      "CodeByXolve is not affiliated with Google/Gmail. Only check email lists you own or are authorized to verify.",
   },
 } as const;
 
@@ -277,7 +277,7 @@ export default function GmailCheckerTool() {
             </span>
             <span>
               <span className="xm-mono block text-lg font-bold leading-tight">
-                Xolve<span style={{ color: "var(--xm-primary)" }}>Inbox</span>{" "}
+                CodeBy<span style={{ color: "var(--xm-primary)" }}>Xolve</span>{" "}
                 <span className="xm-cursor-blink" aria-hidden />
               </span>
               <span className="block text-xs sm:text-sm" style={{ color: "var(--xm-muted)" }}>
@@ -528,13 +528,13 @@ export default function GmailCheckerTool() {
           <Link href="/terms">{t.terms}</Link>
         </nav>
         <p className="text-sm font-bold">
-          XolveInbox — by{" "}
+          CodeByXolve — by{" "}
           <a href="https://xolvekart.netlify.app" target="_blank" rel="noopener noreferrer" style={{ color: "var(--xm-primary)" }}>
             XolveKart
           </a>
         </p>
         <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed" style={{ color: "var(--xm-muted)" }}>
-          © {new Date().getFullYear()} XolveInbox · {c.disclaimer}
+          © {new Date().getFullYear()} CodeByXolve · {c.disclaimer}
         </p>
       </footer>
       <MobileBottomNav current="/gmail-checker" lang={lang} />

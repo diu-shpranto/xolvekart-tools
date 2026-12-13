@@ -1,4 +1,4 @@
-# XolveMail
+# CodeByXolve
 
 **Public, free, mobile-first tool** to fetch Outlook / Hotmail / Live
 verification codes (OTP) from mailboxes **you own or are authorized to

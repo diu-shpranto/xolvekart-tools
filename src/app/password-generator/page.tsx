@@ -7,7 +7,7 @@ const SEO: ToolSeo = {
   title: "Password Generator \u2014 Strong Random Password Free",
   description: "Free strong password generator: 8–64 characters, lowercase/uppercase/digits/symbols, entropy strength meter. Generated in your browser with crypto.getRandomValues — never sent or stored. শক্তিশালী পাসওয়ার্ড তৈরি করুন ফ্রি।",
   keywords: ["password generator", "strong password generator", "random password", "secure password", "পাসওয়ার্ড জেনারেটর"],
-  appName: "XolveInbox Password Generator",
+  appName: "CodeByXolve Password Generator",
   faqs: [
     { q: "Are passwords sent to a server or stored?", a: "No. Passwords are generated in your browser with crypto.getRandomValues \u2014 never sent to a server and never stored." },
     { q: "How long should a password be?", a: "At least 16 characters with all character types for regular accounts. Over 100 bits of entropy counts as very strong." },

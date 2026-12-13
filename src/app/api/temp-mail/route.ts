@@ -61,7 +61,7 @@ function json(body: unknown, status = 200) {
 async function provider(params: Record<string, string>): Promise<unknown> {
   const url = `${TEMP_MAIL_API}?${new URLSearchParams(params).toString()}`;
   const res = await fetch(url, {
-    headers: { "User-Agent": "Mozilla/5.0 (compatible; XolveInbox/1.0)" },
+    headers: { "User-Agent": "Mozilla/5.0 (compatible; CodeByXolve/1.0)" },
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     cache: "no-store",
   });

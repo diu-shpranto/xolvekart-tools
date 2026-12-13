@@ -4,7 +4,7 @@ import InfoPage from "@/components/InfoPage";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "XolveInbox privacy: passwords never collected, tokens and codes never stored or logged. Only your own or authorized mailboxes.",
+    "CodeByXolve privacy: passwords never collected, tokens and codes never stored or logged. Only your own or authorized mailboxes.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       bn={{
         title: "Privacy Policy",
         intro:
-          "সহজ ভাষায়: XolveInbox আপনার password server-এ নেয় না, code সংরক্ষণ করে না, আর account-ও খুলতে হয় না। নিচে বিস্তারিত।",
+          "সহজ ভাষায়: CodeByXolve আপনার password server-এ নেয় না, code সংরক্ষণ করে না, আর account-ও খুলতে হয় না। নিচে বিস্তারিত।",
         sections: [
           {
             heading: "যা process করা হয়",
@@ -50,7 +50,7 @@ export default function PrivacyPage() {
           },
           {
             heading: "Microsoft-এর সাথে সম্পর্ক",
-            body: "XolveInbox Microsoft, Outlook বা Hotmail-এর সাথে যুক্ত নয় এবং তাদের অনুমোদিতও নয়। Mail পড়া হয় Microsoft-এর অফিসিয়াল পদ্ধতিতে।",
+            body: "CodeByXolve Microsoft, Outlook বা Hotmail-এর সাথে যুক্ত নয় এবং তাদের অনুমোদিতও নয়। Mail পড়া হয় Microsoft-এর অফিসিয়াল পদ্ধতিতে।",
           },
           {
             heading: "আপনার দায়িত্ব",
@@ -61,7 +61,7 @@ export default function PrivacyPage() {
       en={{
         title: "Privacy Policy",
         intro:
-          "In plain words: XolveInbox never collects your password, never stores tokens or codes, and needs no account. Details below.",
+          "In plain words: CodeByXolve never collects your password, never stores tokens or codes, and needs no account. Details below.",
         sections: [
           {
             heading: "What is processed",
@@ -97,7 +97,7 @@ export default function PrivacyPage() {
           },
           {
             heading: "Relationship with Microsoft",
-            body: "XolveInbox is not affiliated with or endorsed by Microsoft, Outlook or Hotmail. Mail is read through Microsoft's official method.",
+            body: "CodeByXolve is not affiliated with or endorsed by Microsoft, Outlook or Hotmail. Mail is read through Microsoft's official method.",
           },
           {
             heading: "Your responsibility",

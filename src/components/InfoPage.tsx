@@ -36,7 +36,7 @@ export default function InfoPage({ bn, en }: { bn: InfoContent; en: InfoContent 
           </span>
           <span>
             <span className="xm-mono block text-lg font-bold leading-tight">
-              Xolve<span style={{ color: "var(--xm-primary)" }}>Inbox</span>{" "}
+              CodeBy<span style={{ color: "var(--xm-primary)" }}>Xolve</span>{" "}
               <span className="xm-cursor-blink" aria-hidden />
             </span>
             <span className="block text-xs sm:text-sm" style={{ color: "var(--xm-muted)" }}>
@@ -114,13 +114,13 @@ export default function InfoPage({ bn, en }: { bn: InfoContent; en: InfoContent 
           <Link href="/terms">{t.terms}</Link>
         </nav>
         <p className="mb-1 text-sm font-bold">
-          XolveInbox — by{" "}
+          CodeByXolve — by{" "}
           <a href="https://xolvekart.netlify.app" target="_blank" rel="noopener noreferrer" style={{ color: "var(--xm-primary)" }}>
             XolveKart
           </a>
         </p>
         <p className="mx-auto max-w-md text-xs leading-relaxed" style={{ color: "var(--xm-muted)" }}>
-          © {new Date().getFullYear()} XolveInbox · {t.footerNote}
+          © {new Date().getFullYear()} CodeByXolve · {t.footerNote}
         </p>
       </footer>
       <MobileBottomNav current={null} lang={lang} />

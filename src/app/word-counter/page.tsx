@@ -7,7 +7,7 @@ const SEO: ToolSeo = {
   title: "Word Counter \u2014 Count Words & Characters (Bangla + English)",
   description: "Free word counter for Bangla and English text: words, characters, sentences, paragraphs, reading time and keyword density. Runs in your browser — nothing is uploaded. শব্দ গণনা করুন ফ্রি।",
   keywords: ["word counter", "character counter", "count words", "keyword density", "শব্দ গণনা", "word count bangla"],
-  appName: "XolveInbox Word Counter",
+  appName: "CodeByXolve Word Counter",
   faqs: [
     { q: "Is my text sent to a server?", a: "No. All counting happens in your browser \u2014 your text is never sent anywhere or stored." },
     { q: "Does it count Bangla text correctly?", a: "Yes. Bangla words with conjuncts and vowel signs count as single words, and the danda counts as a sentence end." },

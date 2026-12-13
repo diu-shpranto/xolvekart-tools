@@ -7,7 +7,7 @@ const SEO: ToolSeo = {
   title: "Case Converter \u2014 UPPER, lower, Title, camelCase, snake_case",
   description: "Free case converter: UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case and kebab-case — all at once, copy any. Runs in your browser.",
   keywords: ["case converter", "uppercase converter", "camelcase converter", "snake case", "title case converter"],
-  appName: "XolveInbox Case Converter",
+  appName: "CodeByXolve Case Converter",
   faqs: [
     { q: "Is my text sent to a server?", a: "No. Conversion happens entirely in your browser \u2014 your text is never sent anywhere or stored." },
     { q: "camelCase vs PascalCase?", a: "camelCase starts lowercase (myVariable); PascalCase capitalizes every word (MyVariable)." },

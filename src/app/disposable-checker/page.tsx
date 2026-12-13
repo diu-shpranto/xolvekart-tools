@@ -7,7 +7,7 @@ const SEO: ToolSeo = {
   title: "Disposable Email Checker — Throwaway Email Domain যাচাই ফ্রি",
   description: "Free disposable email checker: paste up to 500 emails or domains and flag known throwaway/disposable domains like mailinator and 10minutemail, then copy the clean list. Runs in your browser. ডিসপোজেবল ইমেইল চেকার।",
   keywords: ["disposable email checker", "throwaway email checker", "temp mail checker", "fake email checker", "ডিসপোজেবল ইমেইল চেকার"],
-  appName: "XolveInbox Disposable Email Checker",
+  appName: "CodeByXolve Disposable Email Checker",
   faqs: [
     { q: "Why are disposable emails a problem?", a: "They vanish after minutes or hours, so signups made with them can never receive password resets or important mail." },
     { q: "Does clean mean the address is definitely good?", a: "No. Clean only means the domain is not on the built-in known disposable list." },

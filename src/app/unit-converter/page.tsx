@@ -7,7 +7,7 @@ const SEO: ToolSeo = {
   title: "Unit Converter \u2014 Length, Weight, Bigha-Katha, Temperature",
   description: "Free unit converter: length, weight, temperature, area including Bangladeshi bigha/katha/decimal, volume, speed and data — exact factors, instant results in your browser. একক রূপান্তর ফ্রি।",
   keywords: ["unit converter", "bigha to acre", "katha converter", "kg to pound", "celsius to fahrenheit", "একক রূপান্তর"],
-  appName: "XolveInbox Unit Converter",
+  appName: "CodeByXolve Unit Converter",
   faqs: [
     { q: "How accurate is it?", a: "It uses exact international definition factors (e.g. 1 inch = 2.54 cm, 1 lb = 0.45359237 kg)." },
     { q: "Are bigha, katha and decimal included?", a: "Yes. Area includes Bangladeshi bigha (20 katha), katha and decimal/shotangsho, convertible with acre and square feet." },

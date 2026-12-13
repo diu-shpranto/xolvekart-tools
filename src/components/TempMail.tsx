@@ -45,7 +45,7 @@ const T = {
     domainNote: "সব domain-এর mail একই inbox-এ আসে — যেটা কম block হয় সেটা বাছুন।",
     usernameError: "এই username নেওয়া যাচ্ছে না — ৩–৩০ অক্ষর (a-z, 0-9, . _ -) দিয়ে অন্য নাম চেষ্টা করুন।",
     disclosure:
-      "স্বচ্ছতা: এই tool-এর mail তৃতীয় পক্ষের disposable mail service-এর server দিয়ে যায় এবং তাদের কাছেই থাকে (প্রায় ১ ঘণ্টা)। XolveInbox কোনো mail বা ঠিকানা সংরক্ষণ করে না। গুরুত্বপূর্ণ বা ব্যক্তিগত account-এর জন্য temp mail ব্যবহার করবেন না — password reset পরে আর পাবেন না।",
+      "স্বচ্ছতা: এই tool-এর mail তৃতীয় পক্ষের disposable mail service-এর server দিয়ে যায় এবং তাদের কাছেই থাকে (প্রায় ১ ঘণ্টা)। CodeByXolve কোনো mail বা ঠিকানা সংরক্ষণ করে না। গুরুত্বপূর্ণ বা ব্যক্তিগত account-এর জন্য temp mail ব্যবহার করবেন না — password reset পরে আর পাবেন না।",
     howTitle: "কীভাবে ব্যবহার করবেন",
     how: [
       { title: "১. ঠিকানা copy করুন", body: "পেজ খুললেই একটা অস্থায়ী ঠিকানা তৈরি হয়ে যায়। Copy করে যেখানে verification mail দরকার সেখানে বসান।" },
@@ -56,7 +56,7 @@ const T = {
     faqs: [
       { q: "Temp mail কতক্ষণ থাকে?", a: "তৃতীয় পক্ষের service প্রায় ১ ঘণ্টা পর mail মুছে ফেলে। এর মধ্যে code নিয়ে নিন; পরে ওই ঠিকানায় আর ঢোকা যাবে না।" },
       { q: "এটা কি ফ্রি? Login লাগবে?", a: "সম্পূর্ণ ফ্রি, কোনো login বা signup লাগবে না।" },
-      { q: "আমার mail কি XolveInbox সংরক্ষণ করে?", a: "না। Mail তৃতীয় পক্ষের server দিয়ে যায় এবং তাদের কাছেই থাকে। XolveInbox শুধু আপনার browser-এ দেখানোর জন্য pass করে — কিছুই store বা log করে না।" },
+      { q: "আমার mail কি CodeByXolve সংরক্ষণ করে?", a: "না। Mail তৃতীয় পক্ষের server দিয়ে যায় এবং তাদের কাছেই থাকে। CodeByXolve শুধু আপনার browser-এ দেখানোর জন্য pass করে — কিছুই store বা log করে না।" },
       { q: "কোন কাজে temp mail ব্যবহার করা উচিত নয়?", a: "Bank, মূল email বা গুরুত্বপূর্ণ account-এ নয় — ঠিকানা হারালে password reset আর পাবেন না। শুধু একবারের verification বা spam এড়ানোর জন্য ব্যবহার করুন।" },
       { q: "Mail আসছে না কেন?", a: "কিছু site disposable domain block করে, আবার কারো mail আসতে কয়েক মিনিট লাগে। নতুন ঠিকানা নিয়ে আবার চেষ্টা করুন, অথবা spam/junk-এর বদলে সরাসরি এখানে refresh করুন।" },
     ],
@@ -88,7 +88,7 @@ const T = {
     domainNote: "Mail for every domain arrives in the same inbox — pick the one least likely to be blocked.",
     usernameError: "That username cannot be used — try another (3–30 chars: a-z, 0-9, . _ -).",
     disclosure:
-      "Transparency: mail for this tool passes through and is held by the third-party disposable mail service (for about 1 hour). XolveInbox stores no mail and no addresses. Never use temp mail for important accounts — you will not be able to reset the password later.",
+      "Transparency: mail for this tool passes through and is held by the third-party disposable mail service (for about 1 hour). CodeByXolve stores no mail and no addresses. Never use temp mail for important accounts — you will not be able to reset the password later.",
     howTitle: "How to use",
     how: [
       { title: "1. Copy the address", body: "A temporary address is created as soon as the page opens. Copy it wherever a verification email is needed." },
@@ -99,7 +99,7 @@ const T = {
     faqs: [
       { q: "How long does temp mail last?", a: "The third-party service deletes mail after about 1 hour. Take your code within that window; the address cannot be recovered later." },
       { q: "Is it free? Do I need to log in?", a: "Completely free, with no login or signup." },
-      { q: "Does XolveInbox store my mail?", a: "No. Mail passes through the third-party service's servers and stays with them. XolveInbox only passes it to your browser — nothing is stored or logged." },
+      { q: "Does CodeByXolve store my mail?", a: "No. Mail passes through the third-party service's servers and stays with them. CodeByXolve only passes it to your browser — nothing is stored or logged." },
       { q: "What should I not use temp mail for?", a: "Banking, your main email, or any important account — if the address is gone, password resets are gone too. Use it for one-time verification and spam avoidance." },
       { q: "Why is no mail arriving?", a: "Some sites block disposable domains, and some mail takes a few minutes. Try a new address, and keep refreshing here." },
     ],
@@ -226,7 +226,7 @@ export default function TempMail() {
           <span className="xm-mono text-lg font-bold" style={{ color: "var(--xm-primary)" }} aria-hidden>&gt;</span>
           <span>
             <span className="xm-mono block text-lg font-bold leading-tight">
-              Xolve<span style={{ color: "var(--xm-primary)" }}>Inbox</span>{" "}
+              CodeBy<span style={{ color: "var(--xm-primary)" }}>Xolve</span>{" "}
               <span className="xm-cursor-blink" aria-hidden />
             </span>
             <span className="block text-xs sm:text-sm" style={{ color: "var(--xm-muted)" }}>{s.tagline}</span>
@@ -412,13 +412,13 @@ export default function TempMail() {
           <Link href="/terms">{s.terms}</Link>
         </nav>
         <p className="mb-1 text-sm font-bold">
-          XolveInbox — by{" "}
+          CodeByXolve — by{" "}
           <a href="https://xolvekart.netlify.app" target="_blank" rel="noopener noreferrer" style={{ color: "var(--xm-primary)" }}>
             XolveKart
           </a>
         </p>
         <p className="mx-auto max-w-md text-xs leading-relaxed" style={{ color: "var(--xm-muted)" }}>
-          © {new Date().getFullYear()} XolveInbox · {s.footerNote}
+          © {new Date().getFullYear()} CodeByXolve · {s.footerNote}
         </p>
       </footer>
       <MobileBottomNav current="/temp-mail" lang={lang} />

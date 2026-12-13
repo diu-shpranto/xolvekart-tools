@@ -324,7 +324,7 @@ export function resultsToText(results: readonly EmailCheckResult[]): string {
     return `${r.email}\t${label[r.status]}${notes.length ? `\t${notes.join(", ")}` : ""}`;
   });
   return [
-    "XolveInbox Email Checker — format & domain (MX) check only.",
+    "CodeByXolve Email Checker — format & domain (MX) check only.",
     "Note: account live/verify/disabled is shown only when the optional paid provider is configured; otherwise only format & MX are checked.",
     "",
     ...lines,

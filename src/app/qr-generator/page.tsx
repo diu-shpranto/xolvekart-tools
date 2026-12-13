@@ -7,7 +7,7 @@ const SEO: ToolSeo = {
   title: "QR Code Generator \u2014 Free QR Maker, Download PNG",
   description: "Free QR code generator: turn any text or URL into a QR code in your browser, choose size and error correction, download PNG or copy the image. Nothing is sent to a server. QR কোড তৈরি করুন ফ্রি।",
   keywords: ["qr code generator", "qr maker", "create qr code", "qr code download png", "QR কোড জেনারেটর"],
-  appName: "XolveInbox QR Code Generator",
+  appName: "CodeByXolve QR Code Generator",
   faqs: [
     { q: "Is my text sent to a server?", a: "No. The QR code is generated in your browser \u2014 your text or link is never sent anywhere or stored." },
     { q: "Does the QR code expire?", a: "No. The data lives inside the QR itself with no middleman link, so there is no expiry." },

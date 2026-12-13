@@ -71,7 +71,7 @@ const COPY = {
       { q: "আমার email গুলো কি সংরক্ষণ করা হয়?", a: "না। Email গুলো শুধু ওই একটা check-এর জন্যই server-এ পাঠানো হয় (domain-এর MX দেখার জন্য), তারপর ফেলে দেওয়া হয়। Database বা log-এ কিছুই রাখা হয় না।" },
     ],
     disclaimer:
-      "XolveInbox Microsoft/Outlook-এর সাথে যুক্ত নয়। শুধু নিজের বা অনুমতিপ্রাপ্ত email list যাচাইয়ে ব্যবহার করুন।",
+      "CodeByXolve Microsoft/Outlook-এর সাথে যুক্ত নয়। শুধু নিজের বা অনুমতিপ্রাপ্ত email list যাচাইয়ে ব্যবহার করুন।",
   },
   en: {
     badge: "Free · No login · Up to 300 at once",
@@ -119,7 +119,7 @@ const COPY = {
       { q: "Are my emails stored?", a: "No. Addresses are sent to the server only for that one check (to look up domain MX records) and then discarded. Nothing is kept in a database or logs." },
     ],
     disclaimer:
-      "XolveInbox is not affiliated with Microsoft/Outlook. Only verify email lists you own or are authorized to check.",
+      "CodeByXolve is not affiliated with Microsoft/Outlook. Only verify email lists you own or are authorized to check.",
   },
 } as const;
 

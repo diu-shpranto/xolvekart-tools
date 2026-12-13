@@ -16,7 +16,7 @@ export interface RatesSnapshot {
 }
 
 export const RATES_API = "https://open.er-api.com/v6/latest/USD";
-export const RATES_CACHE_KEY = "xolveinbox_rates_v1";
+export const RATES_CACHE_KEY = "codebyxolve_rates_v1";
 /** Re-fetch after 1 hour in the same session (provider updates daily). */
 export const RATES_TTL_MS = 60 * 60 * 1000;
 

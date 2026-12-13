@@ -201,7 +201,7 @@ function GroupCard({
           className="xm-sm-btn py-2"
           onClick={() =>
             download(
-              `xolveinbox-${group.key}-emails.txt`,
+              `codebyxolve-${group.key}-emails.txt`,
               emails.join("\n") + "\n",
               "text/plain;charset=utf-8",
             )
@@ -214,7 +214,7 @@ function GroupCard({
           className="xm-sm-btn py-2"
           onClick={() =>
             download(
-              `xolveinbox-${group.key}-emails.csv`,
+              `codebyxolve-${group.key}-emails.csv`,
               groupToCsv(group),
               "text/csv;charset=utf-8",
             )

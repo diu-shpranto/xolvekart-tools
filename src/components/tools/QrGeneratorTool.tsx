@@ -110,7 +110,7 @@ function Inner({ lang }: { lang: Lang }) {
     if (!dataUrl) return;
     const a = document.createElement("a");
     a.href = dataUrl;
-    a.download = `xolveinbox-qr-${size}.png`;
+    a.download = `codebyxolve-qr-${size}.png`;
     a.click();
   }
 

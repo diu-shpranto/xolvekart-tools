@@ -21,13 +21,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/temp-mail" },
   openGraph: {
     type: "website",
-    title: `${TITLE} | XolveInbox`,
+    title: `${TITLE} | CodeByXolve`,
     description: DESCRIPTION,
     url: `${siteUrl()}/temp-mail`,
     locale: "bn_BD",
     alternateLocale: ["en_US"],
   },
-  twitter: { card: "summary", title: `${TITLE} | XolveInbox`, description: DESCRIPTION },
+  twitter: { card: "summary", title: `${TITLE} | CodeByXolve`, description: DESCRIPTION },
 };
 
 export default function TempMailPage() {
@@ -36,7 +36,7 @@ export default function TempMailPage() {
     "@graph": [
       {
         "@type": "WebApplication",
-        name: "XolveInbox Temp Mail",
+        name: "CodeByXolve Temp Mail",
         url: `${siteUrl()}/temp-mail`,
         applicationCategory: "UtilitiesApplication",
         operatingSystem: "Any",
@@ -65,10 +65,10 @@ export default function TempMailPage() {
           },
           {
             "@type": "Question",
-            name: "Does XolveInbox store my temp mail?",
+            name: "Does CodeByXolve store my temp mail?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "No. Mail passes through the third-party disposable mail service and stays with them for about 1 hour. XolveInbox stores no mail and no addresses.",
+              text: "No. Mail passes through the third-party disposable mail service and stays with them for about 1 hour. CodeByXolve stores no mail and no addresses.",
             },
           },
         ],

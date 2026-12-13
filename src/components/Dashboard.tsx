@@ -333,7 +333,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
             </span>
             <div className="min-w-0">
               <p className="xm-mono truncate text-lg font-bold leading-tight">
-                Xolve<span style={{ color: "var(--xm-primary)" }}>Inbox</span>{" "}
+                CodeBy<span style={{ color: "var(--xm-primary)" }}>Xolve</span>{" "}
                 <span className="xm-cursor-blink" aria-hidden />
               </p>
               <p className="hidden truncate text-xs sm:block" style={{ color: "var(--xm-muted)" }}>
@@ -378,7 +378,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
               <span className="xm-dot xm-dot-r" aria-hidden />
               <span className="xm-dot xm-dot-y" aria-hidden />
               <span className="xm-dot xm-dot-g" aria-hidden />
-              <span className="ml-2 flex-1 truncate">xolveinbox — bulk-fetch</span>
+              <span className="ml-2 flex-1 truncate">codebyxolve — bulk-fetch</span>
               <span style={{ color: lineCount > 50 ? "var(--xm-danger)" : undefined }}>
                 {lineCount}/50
               </span>
@@ -749,13 +749,13 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
           <Link href="/terms">{t.terms}</Link>
         </nav>
         <p className="text-sm font-bold">
-          XolveInbox — by{" "}
+          CodeByXolve — by{" "}
           <a href="https://xolvekart.netlify.app" target="_blank" rel="noopener noreferrer" style={{ color: "var(--xm-primary)" }}>
             XolveKart
           </a>
         </p>
         <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed" style={{ color: "var(--xm-muted)" }}>
-          © {new Date().getFullYear()} XolveInbox · {t.footerNote}
+          © {new Date().getFullYear()} CodeByXolve · {t.footerNote}
         </p>
       </footer>
 

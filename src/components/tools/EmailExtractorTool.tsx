@@ -207,7 +207,7 @@ function Inner({ lang }: { lang: Lang }) {
             copied={copiedKey === "all"}
             disabled={result.emails.length === 0}
             onCopy={() => void copy(output, "all")}
-            onDownload={() => downloadText("xolveinbox-extracted-emails.txt", output + "\n")}
+            onDownload={() => downloadText("codebyxolve-extracted-emails.txt", output + "\n")}
           />
         </div>
       </ToolCard>

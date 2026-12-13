@@ -21,6 +21,10 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   keywords: [
     "get code from outlook",
+    "outlook get code",
+    "get code outlook",
+    "hotmail get code",
+    "codebyxolve",
     "get verification code from outlook",
     "outlook verification code",
     "hotmail verification code",
@@ -30,6 +34,8 @@ export const metadata: Metadata = {
     "hotmail code checker",
     "verification code extractor",
     "gmail checker",
+    "gmail live checker",
+    "check gmail live",
     "email checker",
     "হটমেইল ভেরিফিকেশন কোড",
     "আউটলুক ওটিপি কোড",
@@ -47,7 +53,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "default" },
   openGraph: {
     type: "website",
-    siteName: "XolveInbox — by XolveKart",
+    siteName: "CodeByXolve — by XolveKart",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     url: base,

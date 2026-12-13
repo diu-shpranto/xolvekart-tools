@@ -186,7 +186,7 @@ function Inner({ lang }: { lang: Lang }) {
             disabled={result.clean.length === 0}
             onCopy={() => void copy(cleanList, "clean")}
             onDownload={() =>
-              downloadText("xolveinbox-clean-emails.txt", cleanList + "\n")
+              downloadText("codebyxolve-clean-emails.txt", cleanList + "\n")
             }
           />
         </div>

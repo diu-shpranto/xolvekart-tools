@@ -1,4 +1,4 @@
-/* XolveInbox service worker — app shell / static assets ONLY.
+/* CodeByXolve service worker — app shell / static assets ONLY.
  *
  * Privacy rule: /api/* is NEVER intercepted or cached, so mail bodies,
  * verification codes and tokens can never land in Cache Storage.

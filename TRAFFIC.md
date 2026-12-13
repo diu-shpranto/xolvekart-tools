@@ -1,4 +1,4 @@
-# XolveMail — Traffic Launch Plan
+# CodeByXolve — Traffic Launch Plan
 
 Goal: real, returning users for a free public tool. No spam, no fake
 stats, no bought traffic. The tool itself is the product — every step
@@ -78,7 +78,7 @@ Long-tail content ideas (one small page/post each, only when real):
 - Speed + zero login is the retention feature. Keep it that way.
 - Related-tools section already promises Temp Mail, 2FA Generator,
   FB UID Check as "coming soon" — ship them in that order; each new
-  tool links back to XolveMail and vice versa (suite effect, like the
+  tool links back to CodeByXolve and vice versa (suite effect, like the
   reference site's 14-tool drawer).
 - Wait-for-code + bulk + Junk check are the features power users
   bookmark for. Mention them in every post.

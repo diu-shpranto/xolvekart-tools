@@ -2,15 +2,20 @@ import type { Metadata } from "next";
 import GmailCheckerTool from "@/components/GmailCheckerTool";
 import { siteUrl } from "@/lib/site";
 
-const TITLE = "Gmail Checker — Bulk Email Checker: Format ও MX যাচাই ফ্রি";
+const TITLE = "Gmail Checker — Bulk Gmail Live, Verify, Disabled ও Email Check ফ্রি";
 const DESCRIPTION =
-  "Free bulk email checker: validate up to 300 email addresses at once — syntax format, domain mail server (MX) records, disposable domain and role address detection. Honest results only: Gmail disabled/verify status is not exposed by Google, so no fake labels.";
+  "Free Gmail checker and bulk email checker: check up to 300 addresses at once — Gmail live, verify or disabled status (from a third-party checking service), plus format, domain mail server (MX), disposable and role address detection. No login, grouped results with copy and TXT/Excel download.";
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   keywords: [
     "gmail checker",
+    "gmail live checker",
+    "check gmail live",
+    "gmail disabled checker",
+    "gmail verify checker",
+    "bulk gmail checker",
     "email checker",
     "bulk email validator",
     "email format checker",
@@ -42,7 +47,7 @@ export default function GmailCheckerPage() {
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      name: "XolveInbox Gmail / Email Checker",
+      name: "CodeByXolve Gmail / Email Checker",
       url: `${base}/gmail-checker`,
       applicationCategory: "UtilitiesApplication",
       operatingSystem: "Any",
@@ -56,10 +61,10 @@ export default function GmailCheckerPage() {
       mainEntity: [
         {
           "@type": "Question",
-          name: "Can this tool tell if a Gmail account is disabled or needs verification?",
+          name: "Can this Gmail checker tell if an account is live, disabled or needs verification?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "No. Google does not reveal any account's state (active, disabled, or verification required) to outsiders. This tool honestly checks address format and the domain's mail server (MX) records only, and never shows fake disabled/verify labels.",
+            text: "Google does not reveal any account's state to outsiders, so live, verify and disabled status comes from a third-party checking service and can occasionally be wrong. Format and domain mail server (MX) checks are done directly. When no status is available, only the honest Valid/Invalid result is shown.",
           },
         },
         {

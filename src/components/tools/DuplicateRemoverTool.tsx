@@ -167,7 +167,7 @@ function Inner({ lang }: { lang: Lang }) {
             copied={copiedKey === "all"}
             disabled={result.lines.length === 0}
             onCopy={() => void copy(output, "all")}
-            onDownload={() => downloadText("xolveinbox-clean-list.txt", output + "\n")}
+            onDownload={() => downloadText("codebyxolve-clean-list.txt", output + "\n")}
           />
         </div>
       </ToolCard>

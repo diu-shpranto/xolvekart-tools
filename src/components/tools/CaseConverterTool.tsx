@@ -24,7 +24,7 @@ const COPY = {
     intro:
       "Text লিখুন — UPPERCASE, lowercase, Title Case, camelCase, snake_case সহ সব format একসাথে পাবেন। যেটা লাগবে copy করুন। লেখা কোথাও পাঠানো হয় না।",
     label: "আপনার text",
-    placeholder: "যেমন: hello world from xolve inbox",
+    placeholder: "যেমন: hello world from code by xolve",
     example: "উদাহরণ",
     empty: "বামে text লিখলেই সব format এখানে আসবে।",
     howTitle: "কীভাবে ব্যবহার করবেন",
@@ -45,7 +45,7 @@ const COPY = {
     intro:
       "Type any text and get UPPERCASE, lowercase, Title Case, camelCase, snake_case and more — all at once. Copy the one you need. Your text is never sent anywhere.",
     label: "Your text",
-    placeholder: "e.g. hello world from xolve inbox",
+    placeholder: "e.g. hello world from code by xolve",
     example: "Example",
     empty: "Type text on the left and every format will appear here.",
     howTitle: "How to use",
@@ -86,7 +86,7 @@ function Inner({ lang }: { lang: Lang }) {
         <div className="mt-3 flex gap-2">
           <button
             type="button"
-            onClick={() => setInput("hello world from xolve inbox. this is a test!")}
+            onClick={() => setInput("hello world from code by xolve. this is a test!")}
             className="xm-sm-btn"
           >
             {c.example}

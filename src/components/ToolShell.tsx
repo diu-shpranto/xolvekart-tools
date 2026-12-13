@@ -71,7 +71,7 @@ export default function ToolShell({
             </span>
             <span className="min-w-0">
               <span className="xm-mono block truncate text-lg font-bold leading-tight">
-                Xolve<span style={{ color: "var(--xm-primary)" }}>Inbox</span>{" "}
+                CodeBy<span style={{ color: "var(--xm-primary)" }}>Xolve</span>{" "}
                 <span className="xm-cursor-blink" aria-hidden />
               </span>
               <span
@@ -205,7 +205,7 @@ export default function ToolShell({
           <Link href="/terms">{t.terms}</Link>
         </nav>
         <p className="text-sm font-bold">
-          XolveInbox — by{" "}
+          CodeByXolve — by{" "}
           <a
             href="https://xolvekart.netlify.app"
             target="_blank"
@@ -219,7 +219,7 @@ export default function ToolShell({
           className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed"
           style={{ color: "var(--xm-muted)" }}
         >
-          © {new Date().getFullYear()} XolveInbox · {t.footerNote}
+          © {new Date().getFullYear()} CodeByXolve · {t.footerNote}
         </p>
       </footer>
 

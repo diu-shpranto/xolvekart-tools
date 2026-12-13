@@ -131,7 +131,7 @@ function reportText(results: MxResult[]): string {
     const hosts = r.records.map((rec) => `${rec.priority} ${rec.host}`).join(", ");
     return `${r.domain}\tMX: ${hosts}`;
   });
-  return ["XolveInbox MX Checker — DNS mail server records", "", ...lines, ""].join("\n");
+  return ["CodeByXolve MX Checker — DNS mail server records", "", ...lines, ""].join("\n");
 }
 
 function Inner({ lang }: { lang: Lang }) {
@@ -322,7 +322,7 @@ function Inner({ lang }: { lang: Lang }) {
               </button>
               <button
                 type="button"
-                onClick={() => downloadText("xolveinbox-mx-check.txt", reportText(results))}
+                onClick={() => downloadText("codebyxolve-mx-check.txt", reportText(results))}
                 className="xm-sm-btn"
               >
                 ⬇ .txt
