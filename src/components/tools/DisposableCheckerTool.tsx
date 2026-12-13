@@ -116,9 +116,9 @@ function Inner({ lang }: { lang: Lang }) {
   const hasInput = input.trim() !== "";
 
   return (
-    <div className="xm-workspace grid items-start gap-4 lg:grid-cols-2">
+    <div className="xm-workspace grid items-start gap-3 lg:gap-4 lg:grid-cols-2">
       <ToolCard title="disposable-checker — paste list" counter={`${result.entries.length}/500`}>
-        <label htmlFor="disposable-input" className="mb-2 block text-sm font-bold">
+        <label htmlFor="disposable-input" className="mb-1.5 block text-sm font-bold max-lg:text-[13px]">
           {c.pasteLabel}
         </label>
         <textarea
@@ -132,7 +132,7 @@ function Inner({ lang }: { lang: Lang }) {
           autoCorrect="off"
           className={`${monoTextareaClass} lg:h-[300px]`}
         />
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="mt-2 flex flex-wrap items-center gap-2 lg:mt-3">
           <button type="button" onClick={() => setInput(EXAMPLE)} className="xm-chip px-2.5 py-1 text-[11px]">
             {c.example}
           </button>
@@ -156,7 +156,7 @@ function Inner({ lang }: { lang: Lang }) {
           ]}
         />
         {!hasInput ? (
-          <p className="mt-4 text-sm leading-relaxed" style={{ color: "var(--xm-muted)" }}>
+          <p className="mt-2 text-sm leading-relaxed lg:mt-4" style={{ color: "var(--xm-muted)" }}>
             {c.empty}
           </p>
         ) : (
@@ -178,7 +178,7 @@ function Inner({ lang }: { lang: Lang }) {
             ))}
           </ul>
         )}
-        <div className="mt-3">
+        <div className="mt-2 lg:mt-3">
           <ListActions
             lang={lang}
             copyLabel={c.copyClean}

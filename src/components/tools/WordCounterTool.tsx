@@ -108,7 +108,7 @@ function Inner({ lang }: { lang: Lang }) {
   ];
 
   return (
-    <div className="xm-workspace grid items-start gap-4 lg:grid-cols-2">
+    <div className="xm-workspace grid items-start gap-3 lg:gap-4 lg:grid-cols-2">
       <ToolCard title="word-counter — text" counter={`${stats.words}`}>
         <label htmlFor="wc-input" className="mb-2 block text-sm font-bold">
           {c.label}
@@ -119,7 +119,7 @@ function Inner({ lang }: { lang: Lang }) {
           onChange={(e) => setInput(e.target.value)}
           placeholder={c.placeholder}
           rows={10}
-          className="xm-input w-full resize-y p-3 text-sm leading-relaxed"
+          className="xm-input w-full resize-y p-3 text-sm leading-relaxed max-lg:h-[120px]"
         />
         <div className="mt-3 flex gap-2">
           <button type="button" onClick={() => setInput(EXAMPLE_BN)} className="xm-sm-btn">

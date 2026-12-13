@@ -60,7 +60,7 @@ export function ToolCard({
           <span className="ml-auto flex-none xm-mono text-xs">{counter}</span>
         )}
       </div>
-      <div className="p-4 sm:p-5">{children}</div>
+      <div className="p-3 sm:p-5">{children}</div>
     </section>
   );
 }
@@ -80,7 +80,7 @@ export function ToggleChip({
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="rounded-full px-3 py-1.5 text-xs font-bold transition-colors"
+      className="rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors sm:px-3 sm:py-1.5 sm:text-xs"
       style={
         checked
           ? { background: "var(--xm-primary)", color: "var(--xm-primary-ink)" }
@@ -107,7 +107,7 @@ export function StatChips({
       {items.map((item) => (
         <span
           key={item.label}
-          className="rounded-full px-2.5 py-1 text-xs font-bold"
+          className="rounded-full px-2 py-0.5 text-[11px] font-bold sm:px-2.5 sm:py-1 sm:text-xs"
           style={
             item.danger && item.value > 0
               ? { background: "var(--xm-danger-bg)", color: "var(--xm-danger)" }
@@ -161,4 +161,4 @@ export function ListActions({
 }
 
 export const monoTextareaClass =
-  "xm-input xm-mono w-full resize-y p-3 text-[13px] leading-relaxed";
+  "xm-input xm-mono w-full resize-y p-3 text-[13px] leading-relaxed max-lg:h-[112px]";

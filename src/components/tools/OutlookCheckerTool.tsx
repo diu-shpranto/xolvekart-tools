@@ -209,7 +209,7 @@ function Inner({ lang }: { lang: Lang }) {
     : [];
 
   return (
-    <div className="xm-workspace grid items-start gap-4 lg:grid-cols-2">
+    <div className="xm-workspace grid items-start gap-3 lg:gap-4 lg:grid-cols-2">
       <ToolCard
         title="outlook-checker — format + mx check"
         counter={`${parsed.emails.length}/${MAX_EMAILS}`}

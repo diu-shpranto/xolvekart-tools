@@ -269,7 +269,12 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
   async function pasteFromClipboard() {
     try {
       const clip = await navigator.clipboard.readText();
-      if (clip) setText(clip);
+      if (clip) {
+        setText(clip);
+        // Close the mobile keyboard so the Get codes button is visible.
+        textareaRef.current?.blur();
+        (document.activeElement as HTMLElement | null)?.blur?.();
+      }
     } catch {
       textareaRef.current?.focus();
     }
@@ -323,7 +328,7 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
 
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pb-28 lg:pb-10">
+    <div className="mx-auto w-full max-w-6xl px-4 pb-[calc(156px+env(safe-area-inset-bottom))] lg:pb-10">
       {/* Sticky header — Design 1 shell, V3 console logo */}
       <header className="xm-header -mx-4 mb-2 px-4 sm:mb-4 lg:mb-2">
         <div className="mx-auto flex h-[54px] max-w-6xl items-center justify-between gap-3 sm:h-[62px] lg:h-[52px]">
@@ -445,6 +450,50 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
               {t.formatLegacy}
             </p>
 
+            <label className="mt-2.5 flex cursor-pointer items-center gap-2.5 text-[13px] font-medium sm:mt-4 sm:text-sm">
+              <input
+                type="checkbox"
+                checked={waitForCode}
+                onChange={(e) => setWaitForCode(e.target.checked)}
+                className="h-4.5 w-4.5 accent-[#0d7a55]"
+              />
+              {t.waitForCode}
+            </label>
+
+            {turnstileSiteKey && (
+              <div className="mt-3">
+                <p className="mb-2 text-sm font-semibold">
+                  {humanVerified ? t.humanVerified : t.humanCheck}
+                </p>
+                <div ref={turnstileRef} />
+              </div>
+            )}
+
+            <div className="mt-2.5 flex gap-2.5 sm:mt-4">
+              <button
+                type="button"
+                disabled={running || parsed.accounts.length === 0 || (Boolean(turnstileSiteKey) && !humanVerified)}
+                onClick={() => {
+                  textareaRef.current?.blur();
+                  setResultQuery("");
+                  runAccounts(parsed.accounts);
+                }}
+                className="xm-btn-primary flex-1 !rounded-2xl py-3 text-base shadow-[0_10px_28px_rgba(13,122,85,0.35)] sm:py-4 sm:text-lg"
+              >
+                ⚡ {running ? t.fetching : t.getCodes}
+              </button>
+              {running ? (
+                <button
+                  type="button"
+                  onClick={cancel}
+                  className="rounded-[14px] px-5 py-3.5 font-bold"
+                  style={{ background: "var(--xm-soft)", color: "var(--xm-danger)" }}
+                >
+                  {t.cancel}
+                </button>
+              ) : null}
+            </div>
+
             {parsed.passwordDroppedCount > 0 && (
               <p
                 className="mt-2 truncate rounded-xl px-3 py-2 text-xs font-semibold"
@@ -501,49 +550,6 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
                 {t.invalidLines}: {parsed.errors.map((e) => `#${e.line}`).join(", ")}
               </p>
             )}
-
-            <label className="mt-2.5 flex cursor-pointer items-center gap-2.5 text-[13px] font-medium sm:mt-4 sm:text-sm">
-              <input
-                type="checkbox"
-                checked={waitForCode}
-                onChange={(e) => setWaitForCode(e.target.checked)}
-                className="h-4.5 w-4.5 accent-[#0d7a55]"
-              />
-              {t.waitForCode}
-            </label>
-
-            {turnstileSiteKey && (
-              <div className="mt-3">
-                <p className="mb-2 text-sm font-semibold">
-                  {humanVerified ? t.humanVerified : t.humanCheck}
-                </p>
-                <div ref={turnstileRef} />
-              </div>
-            )}
-
-            <div className="mt-2.5 flex gap-2.5 sm:mt-4">
-              <button
-                type="button"
-                disabled={running || parsed.accounts.length === 0 || (Boolean(turnstileSiteKey) && !humanVerified)}
-                onClick={() => {
-                  setResultQuery("");
-                  runAccounts(parsed.accounts);
-                }}
-                className="xm-btn-primary flex-1 !rounded-2xl py-3 text-base sm:py-4 sm:text-lg"
-              >
-                ⚡ {running ? t.fetching : t.getCodes}
-              </button>
-              {running ? (
-                <button
-                  type="button"
-                  onClick={cancel}
-                  className="rounded-[14px] px-5 py-3.5 font-bold"
-                  style={{ background: "var(--xm-soft)", color: "var(--xm-danger)" }}
-                >
-                  {t.cancel}
-                </button>
-              ) : null}
-            </div>
 
             {running && entries.length > 0 && (
               <div className="mt-3" role="status" aria-live="polite">

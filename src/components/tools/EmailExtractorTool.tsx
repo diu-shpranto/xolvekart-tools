@@ -115,9 +115,9 @@ function Inner({ lang }: { lang: Lang }) {
   }
 
   return (
-    <div className="xm-workspace grid items-start gap-4 lg:grid-cols-2">
+    <div className="xm-workspace grid items-start gap-3 lg:gap-4 lg:grid-cols-2">
       <ToolCard title="email-extractor — paste text" counter={`${result.totalFound}`}>
-        <label htmlFor="extractor-input" className="mb-2 block text-sm font-bold">
+        <label htmlFor="extractor-input" className="mb-1.5 block text-sm font-bold max-lg:text-[13px]">
           {c.pasteLabel}
         </label>
         <textarea
@@ -129,7 +129,7 @@ function Inner({ lang }: { lang: Lang }) {
           spellCheck={false}
           className={`${monoTextareaClass} lg:h-[300px]`}
         />
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="mt-2 flex flex-wrap items-center gap-2 lg:mt-3">
           <ToggleChip label={c.dedupe} checked={dedupe} onChange={setDedupe} />
           <button type="button" onClick={() => fileRef.current?.click()} className="xm-sm-btn">
             {c.upload}
@@ -187,7 +187,7 @@ function Inner({ lang }: { lang: Lang }) {
           </p>
         )}
         {result.emails.length === 0 ? (
-          <p className="mt-4 text-sm leading-relaxed" style={{ color: "var(--xm-muted)" }}>
+          <p className="mt-2 text-sm leading-relaxed lg:mt-4" style={{ color: "var(--xm-muted)" }}>
             {c.empty}
           </p>
         ) : (
@@ -196,11 +196,11 @@ function Inner({ lang }: { lang: Lang }) {
             value={output}
             rows={9}
             aria-label={c.resultTitle}
-            className={`${monoTextareaClass} mt-3 lg:h-[252px]`}
+            className={`${monoTextareaClass} mt-2 max-lg:!h-[84px] lg:mt-3 lg:h-[252px]`}
             onFocus={(e) => e.target.select()}
           />
         )}
-        <div className="mt-3">
+        <div className="mt-2 lg:mt-3">
           <ListActions
             lang={lang}
             copyLabel={c.copyAll}

@@ -58,8 +58,8 @@ export default function ToolShell({
   const t = STRINGS[lang];
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 pb-28 lg:max-w-6xl lg:px-6 lg:pb-14">
-      <header className="xm-header -mx-4 mb-5 px-4 lg:-mx-6 lg:mb-3 lg:px-6">
+    <main className="mx-auto w-full max-w-3xl px-4 pb-[calc(156px+env(safe-area-inset-bottom))] lg:max-w-6xl lg:px-6 lg:pb-14">
+      <header className="xm-header -mx-4 mb-2 px-4 lg:-mx-6 lg:mb-3 lg:px-6">
         <div className="mx-auto flex h-[62px] max-w-3xl items-center justify-between gap-3 lg:h-[52px] lg:max-w-6xl">
           <Link href="/" className="flex min-w-0 items-center gap-3">
             <span
@@ -106,20 +106,20 @@ export default function ToolShell({
       </header>
 
       <div className="lg:max-w-2xl">
-        <div className="mt-3 lg:mt-1">
+        <div className="mt-1 hidden sm:block lg:mt-1">
           <span className="xm-chip inline-block px-3 py-1 text-xs">{badge[lang]}</span>
         </div>
-        <h1 className="mb-2 mt-3 text-2xl font-extrabold sm:text-3xl lg:mb-1 lg:mt-2 lg:text-[28px] lg:leading-tight">
+        <h1 className="mb-1 mt-1.5 text-[19px] font-extrabold leading-snug sm:text-3xl lg:mb-1 lg:mt-2 lg:text-[28px] lg:leading-tight">
           {title[lang]}
         </h1>
         <p
-          className="mb-4 text-sm leading-relaxed sm:text-base lg:mb-3 lg:text-[15px]"
+          className="mb-2.5 line-clamp-2 text-[13px] leading-relaxed sm:line-clamp-none sm:text-base lg:mb-3 lg:text-[15px]"
           style={{ color: "var(--xm-muted)" }}
         >
           {intro[lang]}
         </p>
         {note && (
-          <p className="-mt-2 mb-4 text-xs" style={{ color: "var(--xm-muted)" }}>
+          <p className="-mt-1 mb-2.5 line-clamp-1 text-xs sm:line-clamp-none lg:mb-4" style={{ color: "var(--xm-muted)" }}>
             {note[lang]}
           </p>
         )}

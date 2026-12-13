@@ -106,7 +106,7 @@ function Inner({ lang }: { lang: Lang }) {
   }
 
   return (
-    <div className="xm-workspace grid items-start gap-4 lg:grid-cols-2">
+    <div className="xm-workspace grid items-start gap-3 lg:gap-4 lg:grid-cols-2">
       <ToolCard title="password-generator — options" counter={`${options.length}`}>
         <label htmlFor="pw-length" className="mb-1 flex items-center justify-between text-sm font-bold">
           {c.length}

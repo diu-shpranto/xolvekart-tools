@@ -113,7 +113,7 @@ function Inner({ lang }: { lang: Lang }) {
   const selectClass = "xm-input w-full px-3 py-2.5 text-sm";
 
   return (
-    <div className="xm-workspace grid items-start gap-4 lg:grid-cols-2">
+    <div className="xm-workspace grid items-start gap-3 lg:gap-4 lg:grid-cols-2">
       <ToolCard title="unit-converter — convert">
         <div className="mb-4 flex flex-wrap gap-1.5" role="tablist" aria-label={c.category}>
           {UNIT_CATEGORIES.map((item) => (

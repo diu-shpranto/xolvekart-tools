@@ -28,7 +28,7 @@ export default function InfoPage({ bn, en }: { bn: InfoContent; en: InfoContent 
 
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 pb-28 lg:pb-14">
+    <main className="mx-auto w-full max-w-3xl px-4 pb-[calc(156px+env(safe-area-inset-bottom))] lg:pb-14">
       <header className="xm-header -mx-4 mb-5 px-4"><div className="mx-auto flex h-[62px] max-w-3xl items-center justify-between gap-3">
         <Link href="/" className="flex items-center gap-3">
           <span className="xm-mono text-lg font-bold" style={{ color: "var(--xm-primary)" }} aria-hidden>

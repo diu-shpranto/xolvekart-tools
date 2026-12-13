@@ -220,7 +220,7 @@ export default function TempMail() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 pb-28 lg:max-w-6xl lg:pb-14 lg:px-6">
+    <main className="mx-auto w-full max-w-3xl px-4 pb-[calc(156px+env(safe-area-inset-bottom))] lg:max-w-6xl lg:pb-14 lg:px-6">
       <header className="xm-header -mx-4 mb-5 px-4 lg:-mx-6 lg:mb-3 lg:px-6"><div className="mx-auto flex h-[62px] max-w-3xl items-center justify-between gap-3 lg:h-[52px] lg:max-w-6xl">
         <Link href="/" className="flex items-center gap-3">
           <span className="xm-mono text-lg font-bold" style={{ color: "var(--xm-primary)" }} aria-hidden>&gt;</span>
@@ -245,8 +245,8 @@ export default function TempMail() {
       </div></header>
 
       <div className="lg:max-w-2xl">
-        <h1 className="mb-2 mt-3 text-2xl font-extrabold sm:text-3xl lg:mb-1 lg:mt-2 lg:text-[28px] lg:leading-tight">{t.title}</h1>
-        <p className="mb-6 text-sm leading-relaxed sm:text-base" style={{ color: "var(--xm-muted)" }}>{t.sub}</p>
+        <h1 className="mb-1 mt-1.5 text-[19px] font-extrabold leading-snug sm:text-3xl lg:mb-1 lg:mt-2 lg:text-[28px] lg:leading-tight">{t.title}</h1>
+        <p className="mb-3 line-clamp-2 text-[13px] leading-relaxed sm:line-clamp-none sm:text-base lg:mb-6" style={{ color: "var(--xm-muted)" }}>{t.sub}</p>
       </div>
 
       {error && (
@@ -261,7 +261,7 @@ export default function TempMail() {
       )}
 
       <div className="lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:gap-5">
-      <section className="xm-card p-4 sm:p-5 lg:col-start-1 lg:row-start-1" aria-label={t.yourAddress}>
+      <section className="xm-card p-3 sm:p-5 lg:col-start-1 lg:row-start-1" aria-label={t.yourAddress}>
         <p className="mb-2 text-xs font-bold uppercase tracking-wide" style={{ color: "var(--xm-muted)" }}>{t.yourAddress}</p>
         {deleted && !mailbox ? (
           <>

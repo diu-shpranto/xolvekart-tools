@@ -127,7 +127,7 @@ function Inner({ lang }: { lang: Lang }) {
   }
 
   return (
-    <div className="xm-workspace grid items-start gap-4 lg:grid-cols-2">
+    <div className="xm-workspace grid items-start gap-3 lg:gap-4 lg:grid-cols-2">
       <ToolCard title="qr-generator — input">
         <label htmlFor="qr-input" className="mb-2 block text-sm font-bold">
           {c.inputLabel}
@@ -138,9 +138,9 @@ function Inner({ lang }: { lang: Lang }) {
           onChange={(e) => setInput(e.target.value)}
           placeholder={c.placeholder}
           rows={4}
-          className="xm-input xm-mono w-full resize-y p-3 text-[13px] leading-relaxed"
+          className="xm-input xm-mono w-full resize-y p-3 text-[13px] leading-relaxed max-lg:h-[84px]"
         />
-        <div className="mt-4 grid grid-cols-2 gap-3">
+        <div className="mt-2.5 grid grid-cols-2 gap-2.5 lg:mt-4 lg:gap-3">
           <div>
             <label htmlFor="qr-size" className="mb-1.5 block text-sm font-bold">
               {c.size}
@@ -175,7 +175,7 @@ function Inner({ lang }: { lang: Lang }) {
             </select>
           </div>
         </div>
-        <p className="mt-2 text-xs" style={{ color: "var(--xm-muted)" }}>
+        <p className="mt-2 hidden text-xs sm:block" style={{ color: "var(--xm-muted)" }}>
           {c.ecHint}
         </p>
         {error && (
@@ -195,10 +195,10 @@ function Inner({ lang }: { lang: Lang }) {
                 alt="QR code"
                 width={240}
                 height={240}
-                className="max-w-full rounded-xl"
+                className="max-w-full rounded-xl max-lg:h-[128px] max-lg:w-[128px]"
                 style={{ border: "1px solid var(--xm-border)", background: "#fff" }}
               />
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <div className="mt-2.5 flex flex-wrap justify-center gap-2 lg:mt-4">
                 <button type="button" onClick={download} className="xm-btn-primary px-4 py-2 text-sm">
                   ⬇ {c.download}
                 </button>

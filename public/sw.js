@@ -5,12 +5,11 @@
  * Only the HTML shell, hashed /_next/static assets, icons and the
  * manifest are cached. Bump VERSION to invalidate everything.
  */
-const VERSION = "xolvemail-v1";
+const VERSION = "codebyxolve-v2";
 const SHELL_CACHE = `${VERSION}-shell`;
 const STATIC_CACHE = `${VERSION}-static`;
 
 const PRECACHE = [
-  "/",
   "/manifest.webmanifest",
   "/icons/icon-192.png",
   "/icons/icon-512.png",

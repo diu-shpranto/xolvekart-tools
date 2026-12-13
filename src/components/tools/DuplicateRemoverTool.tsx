@@ -103,9 +103,9 @@ function Inner({ lang }: { lang: Lang }) {
   const hasInput = input.trim() !== "";
 
   return (
-    <div className="xm-workspace grid items-start gap-4 lg:grid-cols-2">
+    <div className="xm-workspace grid items-start gap-3 lg:gap-4 lg:grid-cols-2">
       <ToolCard title="duplicate-remover — paste list" counter={`${result.totalLines}`}>
-        <label htmlFor="dedupe-input" className="mb-2 block text-sm font-bold">
+        <label htmlFor="dedupe-input" className="mb-1.5 block text-sm font-bold max-lg:text-[13px]">
           {c.pasteLabel}
         </label>
         <textarea
@@ -117,9 +117,9 @@ function Inner({ lang }: { lang: Lang }) {
           spellCheck={false}
           autoCapitalize="off"
           autoCorrect="off"
-          className={`${monoTextareaClass} lg:h-[300px]`}
+          className={`${monoTextareaClass} max-lg:!h-[84px] lg:h-[300px]`}
         />
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="mt-2 flex flex-wrap items-center gap-2 lg:mt-3">
           <ToggleChip label={c.trim} checked={trim} onChange={setTrim} />
           <ToggleChip
             label={c.caseInsensitive}
@@ -137,7 +137,7 @@ function Inner({ lang }: { lang: Lang }) {
       </ToolCard>
 
       <ToolCard title="clean list — duplicates removed" counter={`${result.uniqueLines}`}>
-        <h2 className="mb-2 text-sm font-bold">{c.resultTitle}</h2>
+        <h2 className="mb-1.5 text-sm font-bold lg:mb-2">{c.resultTitle}</h2>
         <StatChips
           items={[
             { label: c.total, value: hasInput ? result.totalLines : 0 },
@@ -147,7 +147,7 @@ function Inner({ lang }: { lang: Lang }) {
           ]}
         />
         {!hasInput ? (
-          <p className="mt-4 text-sm leading-relaxed" style={{ color: "var(--xm-muted)" }}>
+          <p className="mt-2 line-clamp-2 text-sm leading-relaxed lg:mt-4" style={{ color: "var(--xm-muted)" }}>
             {c.empty}
           </p>
         ) : (
@@ -156,11 +156,11 @@ function Inner({ lang }: { lang: Lang }) {
             value={output}
             rows={9}
             aria-label={c.resultTitle}
-            className={`${monoTextareaClass} mt-3 lg:h-[252px]`}
+            className={`${monoTextareaClass} mt-2 max-lg:!h-[84px] lg:mt-3 lg:h-[252px]`}
             onFocus={(e) => e.target.select()}
           />
         )}
-        <div className="mt-3">
+        <div className="mt-2 lg:mt-3">
           <ListActions
             lang={lang}
             copyLabel={c.copyAll}
