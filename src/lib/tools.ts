@@ -7,7 +7,7 @@ import type { Lang } from "./i18n";
  * one place and it appears everywhere. Only real routes belong here.
  */
 
-export type ToolGroup = "main" | "popular" | "mail";
+export type ToolGroup = "main" | "popular";
 
 export interface LocalizedText {
   bn: string;
@@ -146,42 +146,6 @@ export const TOOLS = [
       en: "UPPER, lower, Title, camelCase, snake_case — all at once",
     },
   },
-  {
-    id: "outlook-checker",
-    href: "/outlook-checker",
-    icon: "◎",
-    group: "mail",
-    name: { bn: "Outlook Checker", en: "Outlook Checker" },
-    short: { bn: "Outlook চেক", en: "Outlook" },
-    desc: {
-      bn: "Outlook / Hotmail / Live address-এর format ও MX যাচাই, bulk",
-      en: "Bulk format & MX check for Outlook / Hotmail / Live addresses",
-    },
-  },
-  {
-    id: "disposable-checker",
-    href: "/disposable-checker",
-    icon: "🗑",
-    group: "mail",
-    name: { bn: "Disposable Checker", en: "Disposable Checker" },
-    short: { bn: "Disposable", en: "Disposable" },
-    desc: {
-      bn: "Email বা domain অস্থায়ী (disposable) কিনা যাচাই করুন",
-      en: "Check whether emails or domains are disposable / throwaway",
-    },
-  },
-  {
-    id: "mx-checker",
-    href: "/mx-checker",
-    icon: "MX",
-    group: "mail",
-    name: { bn: "MX Checker", en: "MX Checker" },
-    short: { bn: "MX চেক", en: "MX" },
-    desc: {
-      bn: "Domain-এর mail server (MX record) ও priority দেখুন",
-      en: "Look up a domain's mail servers (MX records) and priorities",
-    },
-  },
 ] as const satisfies readonly ToolDef[];
 
 export type ToolHref = (typeof TOOLS)[number]["href"];
@@ -198,10 +162,9 @@ export const PROMINENT_TOOLS: readonly Tool[] = TOOLS.filter(
 export const GROUP_LABELS: Record<ToolGroup, LocalizedText> = {
   main: { bn: "প্রধান টুল", en: "Main tools" },
   popular: { bn: "জনপ্রিয় টুল", en: "Popular tools" },
-  mail: { bn: "Mail টুল", en: "Mail tools" },
 };
 
-export const GROUP_ORDER: readonly ToolGroup[] = ["main", "popular", "mail"];
+export const GROUP_ORDER: readonly ToolGroup[] = ["main", "popular"];
 
 export function toolsByGroup(group: ToolGroup): Tool[] {
   return TOOLS.filter((t) => t.group === group);

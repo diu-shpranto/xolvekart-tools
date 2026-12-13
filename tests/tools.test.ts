@@ -39,15 +39,12 @@ describe("tool registry", () => {
       "/word-counter",
       "/case-converter",
     ]);
-    expect(toolsByGroup("mail").map((t) => t.href)).toEqual([
-      "/outlook-checker",
-      "/disposable-checker",
-      "/mx-checker",
-    ]);
-    expect(toolByHref("/mx-checker")?.id).toBe("mx-checker");
+    expect(toolByHref("/outlook-checker")).toBeUndefined();
+    expect(toolByHref("/disposable-checker")).toBeUndefined();
+    expect(toolByHref("/mx-checker")).toBeUndefined();
     expect(toolByHref("/nope")).toBeUndefined();
     expect(isMainTool("/temp-mail")).toBe(true);
-    expect(isMainTool("/mx-checker")).toBe(false);
+    expect(isMainTool("/email-extractor")).toBe(false);
     expect(isMainTool(null)).toBe(false);
   });
 });

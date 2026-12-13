@@ -33,7 +33,6 @@ export const metadata: Metadata = {
     "hotmail otp fetch",
     "hotmail code checker",
     "verification code extractor",
-    "email checker",
     "হটমেইল ভেরিফিকেশন কোড",
     "আউটলুক ওটিপি কোড",
   ],
