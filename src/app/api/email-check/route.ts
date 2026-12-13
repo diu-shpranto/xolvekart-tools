@@ -10,6 +10,10 @@ import {
 import { lookupMxHosts } from "@/lib/mx-lookup";
 import { rateLimit } from "@/lib/rate-limit";
 import { enrichWithSonjj, sonjjEnabled } from "@/lib/sonjj";
+import {
+  enrichWithGmailCheckApi,
+  gmailCheckApiEnabled,
+} from "@/lib/gmail-check-api";
 
 export const runtime = "nodejs";
 export const maxDuration = 20;
@@ -84,10 +88,14 @@ export async function POST(req: Request) {
     return buildResult(email, p ? (mxByDomain.get(p.domain) ?? null) : null);
   });
 
-  // Optional paid provider (SONJJ_API_KEY): real live/verify/disabled for
-  // Gmail/Outlook only. Absent key = silently format+MX only.
-  const accountStatusEnabled = sonjjEnabled();
-  if (accountStatusEnabled) await enrichWithSonjj(results);
+  // Optional account-status providers, server-side only, absent key =
+  // silently format+MX only:
+  // - GMAIL_CHECK_API_KEY: free third-party Gmail live/verify/disabled/
+  //   unregistered (Gmail addresses only; failure = Valid fallback).
+  // - SONJJ_API_KEY: paid provider for Gmail/Outlook.
+  const accountStatusEnabled = gmailCheckApiEnabled() || sonjjEnabled();
+  if (gmailCheckApiEnabled()) await enrichWithGmailCheckApi(results);
+  if (sonjjEnabled()) await enrichWithSonjj(results);
 
   return json({ results, summary: summarize(results), accountStatusEnabled });
 }

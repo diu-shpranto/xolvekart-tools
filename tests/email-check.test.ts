@@ -6,6 +6,8 @@ import {
   filterByStatus,
   providerOf,
   filterResults,
+  groupResults,
+  groupToCsv,
   invalidEmails,
   isDisposableDomain,
   isGmailDomain,
@@ -145,7 +147,7 @@ describe("summary and lists", () => {
       gmail: 1,
       role: 1,
       providers: { gmail: 1, microsoft: 0, yahoo: 0, other: 5 },
-      account: { live: 0, verify: 0, disabled: 0, unknown: 0 },
+      account: { live: 0, verify: 0, disabled: 0, unregistered: 0, unknown: 0 },
     });
   });
 
@@ -208,5 +210,38 @@ describe("chunking and status filter", () => {
     expect(filterByStatus(results, "disposable")).toHaveLength(1);
     expect(filterByStatus(results, "live").map((r) => r.email)).toEqual(["a@gmail.com"]);
     expect(filterByStatus(results, "disabled")).toHaveLength(0);
+  });
+});
+
+describe("groupResults + groupToCsv", () => {
+  const mk = (email: string, mx: string[] | null) => buildResult(email, mx);
+  it("groups valid/invalid/disposable/unknown, omits empty, never says live", () => {
+    const groups = groupResults([
+      mk("a@gmail.com", ["gmail-smtp-in.l.google.com"]),
+      mk("bad-format@", null),
+      mk("x@nonexistent-xyz.com", []),
+      mk("t@mailinator.com", ["mail.mailinator.com"]),
+      mk("u@company.com", null),
+    ]);
+    expect(groups.map((g) => g.key)).toEqual([
+      "valid",
+      "disposable",
+      "unknown",
+      "invalid",
+    ]);
+    expect(groups.find((g) => g.key === "invalid")!.results).toHaveLength(2);
+  });
+  it("uses live/verify/disabled only when accountStatus data exists", () => {
+    const live = { ...mk("a@gmail.com", ["mx"]), accountStatus: "live" as const };
+    const disabled = { ...mk("b@gmail.com", ["mx"]), accountStatus: "disabled" as const };
+    const plain = mk("c@company.com", ["mx"]);
+    const groups = groupResults([live, disabled, plain]);
+    expect(groups.map((g) => g.key)).toEqual(["live", "valid", "disabled"]);
+  });
+  it("CSV has header, quoted fields, CRLF", () => {
+    const [group] = groupResults([mk("info@shop.com", ["mx.shop.com"])]);
+    const csv = groupToCsv(group);
+    expect(csv).toContain("email,status,provider,notes\r\n");
+    expect(csv).toContain('"info@shop.com","ok","other","role address"');
   });
 });

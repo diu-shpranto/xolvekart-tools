@@ -23,7 +23,7 @@ export type EmailProvider = "gmail" | "microsoft" | "yahoo" | "other";
 
 /** Real account state — ONLY ever set from the optional paid provider
  *  (SONJJ_API_KEY), never guessed/probed by us. Absent otherwise. */
-export type AccountStatus = "live" | "verify" | "disabled" | "unknown";
+export type AccountStatus = "live" | "verify" | "disabled" | "unregistered" | "unknown";
 
 export interface EmailCheckResult {
   email: string;
@@ -276,7 +276,7 @@ export function summarize(results: readonly EmailCheckResult[]): EmailCheckSumma
     gmail: 0,
     role: 0,
     providers: { gmail: 0, microsoft: 0, yahoo: 0, other: 0 },
-    account: { live: 0, verify: 0, disabled: 0, unknown: 0 },
+    account: { live: 0, verify: 0, disabled: 0, unregistered: 0, unknown: 0 },
   };
   for (const r of results) {
     if (r.status === "ok") summary.ok += 1;
@@ -359,4 +359,76 @@ export function filterByStatus(
   return results.filter(
     (r) => r.status === filter || r.accountStatus === filter,
   );
+}
+
+/** Grouped result buckets for the clean grouped-cards UI. */
+export type ResultGroupKey =
+  | "valid"
+  | "invalid"
+  | "disposable"
+  | "unknown"
+  | "live"
+  | "verify"
+  | "disabled"
+  | "unregistered";
+
+export interface ResultGroup {
+  key: ResultGroupKey;
+  results: EmailCheckResult[];
+}
+
+/**
+ * Group results for display. Honest labels: without the optional paid
+ * provider the best bucket is "valid" (format + MX) — never "live".
+ * When account status data is present (paid provider), those addresses
+ * group under live/verify/disabled; the rest keep status groups.
+ * Empty groups are omitted; order is fixed.
+ */
+export function groupResults(
+  results: readonly EmailCheckResult[],
+): ResultGroup[] {
+  const buckets = new Map<ResultGroupKey, EmailCheckResult[]>();
+  const push = (key: ResultGroupKey, r: EmailCheckResult) => {
+    const arr = buckets.get(key) ?? [];
+    arr.push(r);
+    buckets.set(key, arr);
+  };
+  for (const r of results) {
+    if (r.accountStatus === "live") push("live", r);
+    else if (r.accountStatus === "verify") push("verify", r);
+    else if (r.accountStatus === "disabled") push("disabled", r);
+    else if (r.accountStatus === "unregistered") push("unregistered", r);
+    else if (r.accountStatus === "unknown") push("unknown", r);
+    else if (r.status === "ok") push("valid", r);
+    else if (r.status === "disposable") push("disposable", r);
+    else if (r.status === "mx_unknown") push("unknown", r);
+    else push("invalid", r); // invalid_format + no_mx
+  }
+  const order: ResultGroupKey[] = [
+    "live",
+    "valid",
+    "verify",
+    "disposable",
+    "unregistered",
+    "unknown",
+    "disabled",
+    "invalid",
+  ];
+  return order
+    .filter((key) => (buckets.get(key)?.length ?? 0) > 0)
+    .map((key) => ({ key, results: buckets.get(key)! }));
+}
+
+/** CSV (opens in Excel) for one group: email,status,provider,notes. */
+export function groupToCsv(group: ResultGroup): string {
+  const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+  const rows = group.results.map((r) =>
+    [
+      esc(r.email),
+      esc(r.accountStatus ?? r.status),
+      esc(r.provider),
+      esc(r.isRole ? "role address" : ""),
+    ].join(","),
+  );
+  return ["email,status,provider,notes", ...rows, ""].join("\r\n");
 }

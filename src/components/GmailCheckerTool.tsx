@@ -5,19 +5,10 @@ import { useMemo, useRef, useState } from "react";
 import {
   MAX_EMAILS,
   chunkEmails,
-  filterByStatus,
-  filterResults,
-  invalidEmails,
   parseBulkEmails,
-  resultsToText,
-  summarize,
-  validEmails,
-  type AccountStatus,
   type EmailCheckResult,
-  type EmailCheckStatus,
-  type EmailProvider,
-  type StatusFilter,
 } from "@/lib/email-check";
+import GroupedResults from "@/components/GroupedResults";
 import { STRINGS } from "@/lib/i18n";
 import { usePrefs } from "@/lib/use-prefs";
 import ToolNav, { MobileBottomNav, SettingsMenu } from "@/components/ToolNav";
@@ -28,7 +19,7 @@ const COPY = {
     title: "Gmail / Email Checker",
     intro:
       "Email address গুলো paste করুন — format ঠিক আছে কিনা আর domain-এ mail server (MX) আছে কিনা যাচাই করে দেওয়া হবে। Disposable domain আর role address-ও চিহ্নিত করা হয়।",
-    honestBody: "Format ও domain check হয়; account disabled/verify কিনা Google বাইরে থেকে জানায় না।",
+    honestBody: "Format ও domain check হয়। Gmail-এর live/verify/disabled status এলে তা তৃতীয় পক্ষের checking service-এর উত্তর — Gmail address গুলো status জানতে সেখানে পাঠানো হয়, আমরা সংরক্ষণ করি না।",
     pasteLabel: "Email address গুলো paste করুন (এক লাইনে একটা)",
     placeholder:
       "rahim@gmail.com\nkarim@company.com.bd\ninfo@shop.com\nভুল-format@",
@@ -56,50 +47,9 @@ const COPY = {
     progress: (done: number, total: number) => `${done}/${total} check হয়েছে`,
     filterLabel: "Status filter",
     copyFiltered: "Filtered copy",
-    filters: {
-      all: "সব",
-      ok: "✅ Valid (format+MX)",
-      invalid_format: "⚠ Format ভুল",
-      no_mx: "❌ MX নেই",
-      disposable: "⚠ Disposable",
-      mx_unknown: "⚠ Unknown",
-      live: "🟢 Live",
-      verify: "🟡 Verify",
-      disabled: "🔴 Disabled",
-      unknown: "⚪ Account unknown",
-    } satisfies Record<StatusFilter, string>,
-    accountStatuses: {
-      live: "🟢 Live",
-      verify: "🟡 Verify লাগবে",
-      disabled: "🔴 Disabled",
-      unknown: "⚪ Account জানা যায়নি",
-    } satisfies Record<AccountStatus, string>,
-    providerLabels: {
-      gmail: "Gmail",
-      microsoft: "Outlook/Hotmail",
-      yahoo: "Yahoo",
-      other: "Other",
-    } satisfies Record<EmailProvider, string>,
-    statuses: {
-      ok: "✅ Format ঠিক · MX আছে",
-      invalid_format: "⚠ Format ভুল",
-      no_mx: "❌ MX নেই — mail যাবে না",
-      disposable: "⚠ Disposable domain",
-      mx_unknown: "⚠ MX যাচাই করা যায়নি",
-    } satisfies Record<EmailCheckStatus, string>,
     gmailNote: "Gmail domain",
     roleNote: "Role address",
     mxLabel: "Mail server",
-    summaryLabels: {
-      total: "মোট",
-      ok: "সঠিক",
-      invalidFormat: "Format ভুল",
-      noMx: "MX নেই",
-      disposable: "Disposable",
-      mxUnknown: "যাচাই হয়নি",
-      gmail: "Gmail",
-      role: "Role",
-    },
     howTitle: "কীভাবে ব্যবহার করবেন",
     howSteps: [
       {
@@ -112,14 +62,14 @@ const COPY = {
       },
       {
         title: "৩. List copy / download করুন",
-        body: "সঠিক আর ভুল email-এর list আলাদা করে copy করুন, অথবা পুরো report .txt ফাইলে download করুন।",
+        body: "Valid, Invalid, Disposable — group অনুযায়ী আলাদা card-এ ফলাফল আসবে। প্রতিটা group-এর list copy করুন, অথবা TXT / Excel (.csv) download করুন।",
       },
     ],
     faqTitle: "সাধারণ প্রশ্ন",
     faqs: [
       {
-        q: "Gmail account disabled নাকি verify লাগবে — এটা জানা যায় না কেন?",
-        a: "Google কোনো account-এর অবস্থা (চালু, disabled, নাকি verification চায়) বাইরের কাউকে জানায় না — এর কোনো public উপায় নেই। যেসব “Gmail checker” site disabled/verify label দেখায়, তারা Google-এর recovery/login page-এ ঘুরপথে check করে; সেটা প্রায়ই ভুল result দেয় আর Google block-ও করে। আমরা ওই পথে যাই না এবং ভুয়া label-ও দিই না। নিজের account হলে সরাসরি login করলেই আসল অবস্থা জানা যাবে।",
+        q: "Live / Verify / Disabled status কতটা নির্ভরযোগ্য?",
+        a: "Google নিজে কোনো account-এর অবস্থা বাইরের কাউকে জানায় না। এই status তৃতীয় পক্ষের একটি checking service-এর উত্তর — সাধারণত ঠিক হলেও মাঝে মাঝে ভুল হতে পারে, তাই গুরুত্বপূর্ণ সিদ্ধান্তের আগে নিজে যাচাই করুন। Status না এলে শুধু format ও mail server (MX) check-এর Valid/Invalid ফলাফল দেখানো হয়।",
       },
       {
         q: "“Format ঠিক · MX আছে” মানে কি account-টা সত্যিই আছে?",
@@ -135,7 +85,7 @@ const COPY = {
       },
       {
         q: "আমার email গুলো কি সংরক্ষণ করা হয়?",
-        a: "না। Email গুলো শুধু ওই একটা check-এর জন্যই server-এ পাঠানো হয় (domain-এর MX দেখার জন্য), তারপর ফেলে দেওয়া হয়। Database বা log-এ কিছুই রাখা হয় না।",
+        a: "আমরা রাখি না। Email গুলো শুধু ওই একটা check-এর জন্যই server-এ যায় (domain-এর MX দেখার জন্য), তারপর ফেলে দেওয়া হয়। তবে Gmail address-এর live/verify/disabled status জানতে সেগুলো তৃতীয় পক্ষের একটি checking service-এ পাঠানো হয় — তাদের কাছে পাঠানোর আগে এটা জেনে নিন।",
       },
       {
         q: "অন্য checker site থেকে এটা আলাদা কীভাবে?",
@@ -154,7 +104,7 @@ const COPY = {
     title: "Gmail / Email Checker",
     intro:
       "Paste email addresses and we check whether the format is valid and the domain has a mail server (MX records). Disposable domains and role addresses are flagged too.",
-    honestBody: "Format and domain are checked; Google does not reveal whether an account is disabled or needs verification.",
+    honestBody: "Format and domain are checked. When Gmail live/verify/disabled status is shown, it comes from a third-party checking service — Gmail addresses are sent there to determine status; we store nothing.",
     pasteLabel: "Paste email addresses (one per line)",
     placeholder:
       "rahim@gmail.com\nkarim@company.com.bd\ninfo@shop.com\nbad-format@",
@@ -182,50 +132,9 @@ const COPY = {
     progress: (done: number, total: number) => `${done}/${total} checked`,
     filterLabel: "Status filter",
     copyFiltered: "Copy filtered",
-    filters: {
-      all: "All",
-      ok: "✅ Valid (format+MX)",
-      invalid_format: "⚠ Invalid format",
-      no_mx: "❌ No MX",
-      disposable: "⚠ Disposable",
-      mx_unknown: "⚠ Unknown",
-      live: "🟢 Live",
-      verify: "🟡 Verify",
-      disabled: "🔴 Disabled",
-      unknown: "⚪ Account unknown",
-    } satisfies Record<StatusFilter, string>,
-    accountStatuses: {
-      live: "🟢 Live",
-      verify: "🟡 Verify required",
-      disabled: "🔴 Disabled",
-      unknown: "⚪ Account unknown",
-    } satisfies Record<AccountStatus, string>,
-    providerLabels: {
-      gmail: "Gmail",
-      microsoft: "Outlook/Hotmail",
-      yahoo: "Yahoo",
-      other: "Other",
-    } satisfies Record<EmailProvider, string>,
-    statuses: {
-      ok: "✅ Valid format · MX found",
-      invalid_format: "⚠ Invalid format",
-      no_mx: "❌ No MX — mail will bounce",
-      disposable: "⚠ Disposable domain",
-      mx_unknown: "⚠ MX could not be checked",
-    } satisfies Record<EmailCheckStatus, string>,
     gmailNote: "Gmail domain",
     roleNote: "Role address",
     mxLabel: "Mail server",
-    summaryLabels: {
-      total: "Total",
-      ok: "Valid",
-      invalidFormat: "Bad format",
-      noMx: "No MX",
-      disposable: "Disposable",
-      mxUnknown: "Unchecked",
-      gmail: "Gmail",
-      role: "Role",
-    },
     howTitle: "How to use",
     howSteps: [
       {
@@ -238,14 +147,14 @@ const COPY = {
       },
       {
         title: "3. Copy or download the list",
-        body: "Copy the valid and invalid lists separately, or download the full report as a .txt file.",
+        body: "Results arrive in grouped cards — Valid, Invalid, Disposable. Copy each group, or download it as TXT or Excel (.csv).",
       },
     ],
     faqTitle: "Frequently asked questions",
     faqs: [
       {
-        q: "Why can't you tell if a Gmail account is disabled or needs verification?",
-        a: "Google does not reveal any account's state (active, disabled, or verification required) to outsiders — there is no public way to know. “Gmail checker” sites that show disabled/verify labels probe Google's recovery/login pages indirectly; that is often wrong and Google blocks it. We do not do that, and we do not show fake labels. If it is your account, logging in shows the real state.",
+        q: "How reliable is the Live / Verify / Disabled status?",
+        a: "Google itself does not reveal any account's state to outsiders. This status is the answer of a third-party checking service — usually right, but it can occasionally be wrong, so verify yourself before important decisions. When no status is available, only the format + mail server (MX) Valid/Invalid result is shown.",
       },
       {
         q: "Does “Valid format · MX found” mean the account really exists?",
@@ -261,7 +170,7 @@ const COPY = {
       },
       {
         q: "Are my emails stored?",
-        a: "No. Emails are sent to the server only for that one check (to look up the domain's MX), then discarded. Nothing is kept in a database or logs.",
+        a: "We store nothing. Emails reach our server only for that one check (domain MX lookup), then are discarded. However, to determine Gmail live/verify/disabled status, Gmail addresses are sent to a third-party checking service — keep that in mind before checking.",
       },
       {
         q: "How is this different from other checker sites?",
@@ -280,29 +189,13 @@ const COPY = {
 const EXAMPLE =
   "rahim.uddin@gmail.com\ninfo@xolvekart.com\ntest@mailinator.com\nsupport@company.com.bd\nbad-format@\nuser@nonexistent-domain-xyz123.com";
 
-function chipStyle(status: EmailCheckStatus): React.CSSProperties {
-  switch (status) {
-    case "ok":
-      return { background: "var(--xm-soft)", color: "var(--xm-primary)" };
-    case "invalid_format":
-    case "no_mx":
-      return { background: "var(--xm-danger-bg)", color: "var(--xm-danger)" };
-    default:
-      return { background: "var(--xm-warn-bg)", color: "var(--xm-warn-ink)" };
-  }
-}
-
 export default function GmailCheckerTool() {
   const { lang, dark, setLang, setDark } = usePrefs();
   const [input, setInput] = useState("");
   const [results, setResults] = useState<EmailCheckResult[] | null>(null);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState("");
-  const [query, setQuery] = useState("");
-  const [copiedKey, setCopiedKey] = useState("");
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
-  const [accountEnabled, setAccountEnabled] = useState(false);
   const [fileNote, setFileNote] = useState("");
   const abortRef = useRef<AbortController | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -311,14 +204,6 @@ export default function GmailCheckerTool() {
   const c = COPY[lang];
 
   const parsed = useMemo(() => parseBulkEmails(input), [input]);
-  const summary = useMemo(
-    () => (results ? summarize(results) : null),
-    [results],
-  );
-  const visible = useMemo(
-    () => (results ? filterResults(filterByStatus(results, statusFilter), query) : []),
-    [results, query, statusFilter],
-  );
 
   async function runCheck() {
     if (parsed.emails.length === 0) {
@@ -330,8 +215,6 @@ export default function GmailCheckerTool() {
     abortRef.current = controller;
     setChecking(true);
     setError("");
-    setQuery("");
-    setStatusFilter("all");
     setResults([]);
     const total = parsed.emails.length;
     setProgress({ done: 0, total });
@@ -348,7 +231,6 @@ export default function GmailCheckerTool() {
         const data = (await res.json().catch(() => null)) as {
           results?: EmailCheckResult[];
           error?: string;
-          accountStatusEnabled?: boolean;
         } | null;
         if (res.status === 429) {
           setError(c.rateLimited);
@@ -358,7 +240,6 @@ export default function GmailCheckerTool() {
           setError(c.failed);
           break;
         }
-        if (data.accountStatusEnabled) setAccountEnabled(true);
         collected.push(...data.results);
         setResults([...collected]);
         setProgress({ done: collected.length, total });
@@ -385,64 +266,6 @@ export default function GmailCheckerTool() {
     setFileNote(c.fileLoaded(loaded.emails.length));
   }
 
-  async function copyText(text: string, key: string) {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-      } catch {
-        /* clipboard unavailable */
-      }
-      ta.remove();
-    }
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(""), 1600);
-  }
-
-  function downloadReport() {
-    if (!results) return;
-    const blob = new Blob([resultsToText(results)], {
-      type: "text/plain;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "xolveinbox-email-check.txt";
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  const summaryChips = summary
-    ? [
-        { label: c.summaryLabels.total, value: summary.total },
-        { label: c.summaryLabels.ok, value: summary.ok },
-        { label: c.summaryLabels.invalidFormat, value: summary.invalidFormat },
-        { label: c.summaryLabels.noMx, value: summary.noMx },
-        { label: c.summaryLabels.disposable, value: summary.disposable },
-        ...(summary.mxUnknown > 0
-          ? [{ label: c.summaryLabels.mxUnknown, value: summary.mxUnknown }]
-          : []),
-        { label: c.providerLabels.gmail, value: summary.providers.gmail },
-        { label: c.providerLabels.microsoft, value: summary.providers.microsoft },
-        { label: c.providerLabels.yahoo, value: summary.providers.yahoo },
-        { label: c.providerLabels.other, value: summary.providers.other },
-        { label: c.summaryLabels.role, value: summary.role },
-        ...(accountEnabled
-          ? [
-              { label: c.accountStatuses.live, value: summary.account.live },
-              { label: c.accountStatuses.verify, value: summary.account.verify },
-              { label: c.accountStatuses.disabled, value: summary.account.disabled },
-            ]
-          : []),
-      ]
-    : [];
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 pb-28 lg:max-w-6xl lg:pb-14 lg:px-6">
@@ -588,7 +411,6 @@ export default function GmailCheckerTool() {
                 setInput("");
                 setResults(null);
                 setError("");
-                setQuery("");
                 textareaRef.current?.focus();
               }}
               className="xm-sm-btn"
@@ -659,138 +481,10 @@ export default function GmailCheckerTool() {
               </div>
             )}
 
-            {results !== null && summary && (
+            {results !== null && results.length > 0 && (
               <div className="xm-appear mt-5 lg:mt-0">
-                <h2 className="text-base font-extrabold">{c.summaryTitle}</h2>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {summaryChips.map((chip) => (
-                    <span key={chip.label} className="xm-chip px-2.5 py-1 text-xs">
-                      {chip.label}: <strong>{chip.value}</strong>
-                    </span>
-                  ))}
-                </div>
-
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    className="xm-sm-btn"
-                    disabled={validEmails(results).length === 0}
-                    onClick={() => copyText(validEmails(results).join("\n"), "valid")}
-                  >
-                    {copiedKey === "valid" ? `✓ ${t.copied}` : `⧉ ${c.copyValid} (${validEmails(results).length})`}
-                  </button>
-                  <button
-                    type="button"
-                    className="xm-sm-btn"
-                    disabled={invalidEmails(results).length === 0}
-                    onClick={() => copyText(invalidEmails(results).join("\n"), "invalid")}
-                  >
-                    {copiedKey === "invalid" ? `✓ ${t.copied}` : `⧉ ${c.copyInvalid} (${invalidEmails(results).length})`}
-                  </button>
-                  <button type="button" className="xm-sm-btn" onClick={downloadReport}>
-                    ⬇ {c.download}
-                  </button>
-                </div>
-
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <label className="text-xs font-bold" htmlFor="xm-status-filter">
-                    {c.filterLabel}
-                  </label>
-                  <select
-                    id="xm-status-filter"
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-                    className="xm-input px-3 py-2 text-sm"
-                  >
-                    {(Object.keys(c.filters) as StatusFilter[])
-                      .filter(
-                        (key) =>
-                          accountEnabled ||
-                          !["live", "verify", "disabled", "unknown"].includes(key),
-                      )
-                      .map((key) => (
-                        <option key={key} value={key}>
-                          {c.filters[key]}
-                        </option>
-                      ))}
-                  </select>
-                  <button
-                    type="button"
-                    className="xm-sm-btn"
-                    disabled={visible.length === 0}
-                    onClick={() => copyText(visible.map((r) => r.email).join("\n"), "filtered")}
-                  >
-                    {copiedKey === "filtered"
-                      ? `✓ ${t.copied}`
-                      : `⧉ ${c.copyFiltered} (${visible.length})`}
-                  </button>
-                </div>
-
-                {results.length > 1 && (
-                  <div className="relative mt-3">
-                    <input
-                      type="search"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      placeholder={c.searchPlaceholder}
-                      aria-label={c.searchPlaceholder}
-                      className="xm-input w-full px-3.5 py-2.5 pr-16 text-sm"
-                    />
-                    <span
-                      className="xm-mono pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs"
-                      style={{ color: "var(--xm-muted)" }}
-                    >
-                      {visible.length}/{results.length}
-                    </span>
-                  </div>
-                )}
-
-                {visible.length === 0 ? (
-                  <p className="mt-3 text-sm" style={{ color: "var(--xm-muted)" }}>
-                    {c.noMatch}
-                  </p>
-                ) : (
-                  <ul className="xm-scroll-list mt-3 space-y-2 lg:max-h-[540px] lg:overflow-y-auto lg:pr-1">
-                    {visible.map((r) => (
-                      <li
-                        key={r.email.toLowerCase()}
-                        className="rounded-xl px-3.5 py-2.5"
-                        style={{ border: "1px solid var(--xm-border)", background: "var(--xm-surface)" }}
-                      >
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="xm-mono min-w-0 flex-1 break-all text-[13px] font-semibold">
-                            {r.email}
-                          </span>
-                          <span
-                            className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold"
-                            style={chipStyle(r.status)}
-                          >
-                            {c.statuses[r.status]}
-                          </span>
-                          {r.accountStatus && (
-                            <span
-                              className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold"
-                              style={{ background: "var(--xm-soft)", color: "var(--xm-ink)" }}
-                            >
-                              {c.accountStatuses[r.accountStatus]}
-                            </span>
-                          )}
-                        </div>
-                        {(r.provider !== "other" || r.isRole || r.mxHosts.length > 0) && (
-                          <p className="mt-1 flex flex-wrap gap-x-2 text-[11px]" style={{ color: "var(--xm-muted)" }}>
-                            {r.provider !== "other" && <span>· {c.providerLabels[r.provider]}</span>}
-                            {r.isRole && <span>· {c.roleNote}</span>}
-                            {r.mxHosts.length > 0 && (
-                              <span className="xm-mono break-all">
-                                · {c.mxLabel}: {r.mxHosts[0]}
-                              </span>
-                            )}
-                          </p>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                <h2 className="mb-2 text-base font-extrabold">{c.summaryTitle}</h2>
+                <GroupedResults results={results} lang={lang} />
               </div>
             )}
           </div>

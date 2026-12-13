@@ -82,7 +82,8 @@ export async function enrichWithSonjj(
     .filter(
       (r) =>
         (r.provider === "gmail" || r.provider === "microsoft") &&
-        r.status !== "invalid_format",
+        r.status !== "invalid_format" &&
+        !r.accountStatus,
     )
     .slice(0, SONJJ_PER_REQUEST_CAP);
   const cache = new Map<string, Promise<AccountStatus>>();

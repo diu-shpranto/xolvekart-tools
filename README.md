@@ -83,6 +83,8 @@ npm run dev                  # http://localhost:3000
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | Plausible domain; script loads only if set. |
 | `SONJJ_API_KEY` | Optional paid provider (Sonjj) for real Gmail/Outlook live/verify/disabled status in the Gmail Checker. Server-side only, never sent to the browser; per-request credit cap in code. Unset = free format+MX check only. |
 | `SONJJ_API_URL` | Optional override for the Sonjj check endpoint. |
+| `GMAIL_CHECK_API_KEY` | Optional free third-party Gmail status API key (Bulk Gmail Checker) for live/verify/disabled/unregistered groups. Get it from their app: https://mbahbabat.github.io/bulk-gmail-checker/execute/ → MY ACCOUNT → copy auto-generated key. Server-side only. Unset = format+MX Valid only. |
+| `GMAIL_CHECK_API_URL` | Optional override for the Gmail status check endpoint. |
 
 `.env.local` is gitignored — never commit real values.
 

@@ -4,24 +4,15 @@ import { useMemo, useRef, useState } from "react";
 import {
   MAX_EMAILS,
   chunkEmails,
-  invalidEmails,
   parseBulkEmails,
-  resultsToText,
   summarize,
-  validEmails,
   type EmailCheckResult,
-  type EmailCheckStatus,
   type EmailProvider,
 } from "@/lib/email-check";
+import GroupedResults from "@/components/GroupedResults";
 import { STRINGS, type Lang } from "@/lib/i18n";
 import ToolShell, { toolShellCopy } from "@/components/ToolShell";
-import {
-  StatChips,
-  ToolCard,
-  downloadText,
-  monoTextareaClass,
-  useCopy,
-} from "@/components/tool-shared";
+import { ToolCard, monoTextareaClass } from "@/components/tool-shared";
 
 const EXAMPLE = `rahim.uddin@outlook.com
 karim@hotmail.com
@@ -65,23 +56,8 @@ const COPY = {
       yahoo: "Yahoo",
       other: "Other",
     } satisfies Record<ProviderFilter, string>,
-    statuses: {
-      ok: "✅ Format ঠিক · MX আছে",
-      invalid_format: "⚠ Format ভুল",
-      no_mx: "❌ MX নেই — mail যাবে না",
-      disposable: "⚠ Disposable domain",
-      mx_unknown: "⚠ MX যাচাই করা যায়নি",
-    } satisfies Record<EmailCheckStatus, string>,
     roleNote: "Role address",
     mxLabel: "Mail server",
-    summary: {
-      total: "মোট",
-      ok: "সঠিক",
-      invalidFormat: "Format ভুল",
-      noMx: "MX নেই",
-      disposable: "Disposable",
-      mxUnknown: "যাচাই হয়নি",
-    },
     howTitle: "কীভাবে ব্যবহার করবেন",
     how: [
       { title: "১. Email paste করুন", body: "এক লাইনে একটা করে, একসাথে সর্বোচ্চ ৩০০টা address paste করুন। Duplicate নিজে থেকেই বাদ যাবে।" },
@@ -128,23 +104,8 @@ const COPY = {
       yahoo: "Yahoo",
       other: "Other",
     } satisfies Record<ProviderFilter, string>,
-    statuses: {
-      ok: "✅ Valid format · MX found",
-      invalid_format: "⚠ Invalid format",
-      no_mx: "❌ No MX — mail will bounce",
-      disposable: "⚠ Disposable domain",
-      mx_unknown: "⚠ MX could not be checked",
-    } satisfies Record<EmailCheckStatus, string>,
     roleNote: "Role address",
     mxLabel: "Mail server",
-    summary: {
-      total: "Total",
-      ok: "Valid",
-      invalidFormat: "Bad format",
-      noMx: "No MX",
-      disposable: "Disposable",
-      mxUnknown: "Unchecked",
-    },
     howTitle: "How to use",
     how: [
       { title: "1. Paste emails", body: "One address per line, up to 300 at a time. Duplicates are removed automatically." },
@@ -162,18 +123,6 @@ const COPY = {
   },
 } as const;
 
-function statusStyle(status: EmailCheckStatus): React.CSSProperties {
-  switch (status) {
-    case "ok":
-      return { background: "var(--xm-soft)", color: "var(--xm-primary)" };
-    case "invalid_format":
-    case "no_mx":
-      return { background: "var(--xm-danger-bg)", color: "var(--xm-danger)" };
-    default:
-      return { background: "var(--xm-warn-bg)", color: "var(--xm-warn-ink)" };
-  }
-}
-
 function Inner({ lang }: { lang: Lang }) {
   const c = COPY[lang];
   const t = STRINGS[lang];
@@ -185,7 +134,6 @@ function Inner({ lang }: { lang: Lang }) {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const { copiedKey, copy } = useCopy();
 
   const parsed = useMemo(() => parseBulkEmails(input), [input]);
   const summary = useMemo(
@@ -373,79 +321,15 @@ function Inner({ lang }: { lang: Lang }) {
                 );
               })}
             </div>
-            <div className="mt-3">
-              <StatChips
-                items={[
-                  { label: c.summary.total, value: summary.total },
-                  { label: c.summary.ok, value: summary.ok },
-                  { label: c.summary.invalidFormat, value: summary.invalidFormat, danger: true },
-                  { label: c.summary.noMx, value: summary.noMx, danger: true },
-                  { label: c.summary.disposable, value: summary.disposable },
-                  ...(summary.mxUnknown > 0
-                    ? [{ label: c.summary.mxUnknown, value: summary.mxUnknown }]
-                    : []),
-                ]}
-              />
-            </div>
             {visible.length === 0 && !checking ? (
               <p className="mt-4 text-sm" style={{ color: "var(--xm-muted)" }}>
                 {c.noMatch}
               </p>
             ) : (
-              <ul className="xm-scroll-list mt-3 max-h-[320px] space-y-1.5 overflow-y-auto pr-1">
-                {visible.map((r) => (
-                  <li
-                    key={r.email.toLowerCase()}
-                    className="rounded-xl px-3 py-2"
-                    style={{ background: "var(--xm-surface2)" }}
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="xm-mono min-w-0 truncate text-[13px]">{r.email}</span>
-                      <span
-                        className="flex-none rounded-full px-2.5 py-0.5 text-[11px] font-bold"
-                        style={statusStyle(r.status)}
-                      >
-                        {c.statuses[r.status]}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-[11px]" style={{ color: "var(--xm-muted)" }}>
-                      {c.providerLabels[r.provider]}
-                      {r.isRole ? ` · ${c.roleNote}` : ""}
-                      {r.mxHosts.length > 0
-                        ? ` · ${c.mxLabel}: ${r.mxHosts[0]}`
-                        : ""}
-                    </p>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-3">
+                <GroupedResults results={visible} lang={lang} />
+              </div>
             )}
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                type="button"
-                disabled={validEmails(results).length === 0}
-                onClick={() => void copy(validEmails(results).join("\n"), "valid")}
-                className="xm-btn-primary px-4 py-2 text-sm disabled:opacity-50"
-              >
-                {copiedKey === "valid" ? `✓ ${t.copied}` : `⧉ ${c.copyValid}`}
-              </button>
-              <button
-                type="button"
-                disabled={invalidEmails(results).length === 0}
-                onClick={() => void copy(invalidEmails(results).join("\n"), "invalid")}
-                className="xm-sm-btn disabled:opacity-50"
-              >
-                {copiedKey === "invalid" ? `✓ ${t.copied}` : `⧉ ${c.copyInvalid}`}
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  downloadText("xolveinbox-outlook-check.txt", resultsToText(results))
-                }
-                className="xm-sm-btn"
-              >
-                ⬇ .txt
-              </button>
-            </div>
           </>
         )}
       </ToolCard>
