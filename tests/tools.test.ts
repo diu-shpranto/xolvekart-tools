@@ -22,13 +22,10 @@ describe("tool registry", () => {
     }
   });
 
-  it("keeps the 3 main tools first, Outlook Code + Gmail Checker prominent", () => {
-    expect(MAIN_TOOLS.map((t) => t.href)).toEqual([
-      "/",
-      "/gmail-checker",
-      "/temp-mail",
-    ]);
-    expect(PROMINENT_TOOLS.map((t) => t.href)).toEqual(["/", "/gmail-checker"]);
+  it("keeps Code + Temp Mail as main tools, Outlook Code the one prominent tool", () => {
+    expect(MAIN_TOOLS.map((t) => t.href)).toEqual(["/", "/temp-mail"]);
+    expect(PROMINENT_TOOLS.map((t) => t.href)).toEqual(["/"]);
+    expect(toolByHref("/gmail-checker")).toBeUndefined();
   });
 
   it("groups phase A + B tools and resolves lookups", () => {

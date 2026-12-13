@@ -40,7 +40,7 @@ export interface ToolShellProps {
  * Shared page shell for tool pages: sticky header (logo, desktop nav,
  * lang/theme/gear), hero, tool content, optional how/FAQ sections,
  * footer with all tool links, and the mobile bottom bar.
- * Existing pages (Dashboard, GmailCheckerTool, TempMail) keep their
+ * Existing pages (Dashboard, TempMail) keep their
  * own shells; new tools use this.
  */
 export default function ToolShell({

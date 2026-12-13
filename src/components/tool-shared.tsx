@@ -39,7 +39,7 @@ export function downloadText(filename: string, text: string) {
   URL.revokeObjectURL(url);
 }
 
-/** Console-window card used by the Phase A tools (matches Gmail checker). */
+/** Console-window card used by the Phase A tools. */
 export function ToolCard({
   title,
   counter,

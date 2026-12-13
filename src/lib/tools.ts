@@ -39,18 +39,6 @@ export const TOOLS = [
     },
   },
   {
-    id: "gmail-checker",
-    href: "/gmail-checker",
-    icon: "✔",
-    group: "main",
-    name: { bn: "Gmail Checker", en: "Gmail Checker" },
-    short: { bn: "Gmail চেক", en: "Gmail" },
-    desc: {
-      bn: "Email format ও domain MX যাচাই, একসাথে ৩০০টা পর্যন্ত bulk",
-      en: "Bulk email format & domain MX check, up to 300 at once",
-    },
-  },
-  {
     id: "temp-mail",
     href: "/temp-mail",
     icon: "✉",
@@ -199,12 +187,12 @@ export const TOOLS = [
 export type ToolHref = (typeof TOOLS)[number]["href"];
 export type Tool = (typeof TOOLS)[number];
 
-/** The three tools that stay in the header buttons / bottom bar. */
+/** The tools that stay in the header buttons / bottom bar (Code + Temp Mail). */
 export const MAIN_TOOLS: readonly Tool[] = TOOLS.filter((t) => t.group === "main");
 
-/** The two hero tools — largest cards in grids and the More sheet. */
+/** The hero tool — Get Code from Hotmail & Outlook, the site focus. */
 export const PROMINENT_TOOLS: readonly Tool[] = TOOLS.filter(
-  (t) => t.id === "outlook-code" || t.id === "gmail-checker",
+  (t) => t.id === "outlook-code",
 );
 
 export const GROUP_LABELS: Record<ToolGroup, LocalizedText> = {

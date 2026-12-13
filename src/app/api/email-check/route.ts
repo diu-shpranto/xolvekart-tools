@@ -9,11 +9,6 @@ import {
 } from "@/lib/email-check";
 import { lookupMxHosts } from "@/lib/mx-lookup";
 import { rateLimit } from "@/lib/rate-limit";
-import { enrichWithSonjj, sonjjEnabled } from "@/lib/sonjj";
-import {
-  enrichWithGmailCheckApi,
-  gmailCheckApiEnabled,
-} from "@/lib/gmail-check-api";
 
 export const runtime = "nodejs";
 export const maxDuration = 20;
@@ -88,14 +83,9 @@ export async function POST(req: Request) {
     return buildResult(email, p ? (mxByDomain.get(p.domain) ?? null) : null);
   });
 
-  // Optional account-status providers, server-side only, absent key =
-  // silently format+MX only:
-  // - GMAIL_CHECK_API_KEY: free third-party Gmail live/verify/disabled/
-  //   unregistered (Gmail addresses only; failure = Valid fallback).
-  // - SONJJ_API_KEY: paid provider for Gmail/Outlook.
-  const accountStatusEnabled = gmailCheckApiEnabled() || sonjjEnabled();
-  if (gmailCheckApiEnabled()) await enrichWithGmailCheckApi(results);
-  if (sonjjEnabled()) await enrichWithSonjj(results);
+  // No third-party account-status lookup: format + MX only, honest
+  // Valid/Invalid results (Gmail Checker was removed by owner decision).
+  const accountStatusEnabled = false;
 
   return json({ results, summary: summarize(results), accountStatusEnabled });
 }

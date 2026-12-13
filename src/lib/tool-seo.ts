@@ -3,7 +3,7 @@ import { siteUrl } from "./site";
 
 /**
  * Shared SEO builders for tool pages, matching the hand-written
- * metadata + JSON-LD on /gmail-checker and /temp-mail.
+ * metadata + JSON-LD on /temp-mail.
  */
 
 export interface ToolSeo {

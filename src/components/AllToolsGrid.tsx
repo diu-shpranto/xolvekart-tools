@@ -78,9 +78,9 @@ function ToolCard({
 }
 
 /**
- * Homepage "সব টুল / All tools" section: the main two (Outlook Code,
- * Gmail Checker) as larger prominent cards first, then every other
- * tool in a grid. Reads the shared registry.
+ * Homepage "সব টুল / All tools" section — secondary to the Get Code
+ * hero tool above it. Outlook Code as the one prominent card, then
+ * every other tool in a smaller grid. Reads the shared registry.
  */
 export default function AllToolsGrid({ lang }: { lang: Lang }) {
   const c = COPY[lang];
@@ -88,9 +88,9 @@ export default function AllToolsGrid({ lang }: { lang: Lang }) {
     (tool) => !PROMINENT_TOOLS.some((p) => p.href === tool.href),
   );
   return (
-    <section className="mt-6" aria-label={ALL_TOOLS_LABEL[lang]}>
+    <section className="mt-10" aria-label={ALL_TOOLS_LABEL[lang]}>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-        <h2 className="text-[22px] font-extrabold tracking-tight sm:text-2xl">
+        <h2 className="text-lg font-extrabold tracking-tight sm:text-xl">
           {ALL_TOOLS_LABEL[lang]}
         </h2>
         <p className="text-sm" style={{ color: "var(--xm-muted)" }}>

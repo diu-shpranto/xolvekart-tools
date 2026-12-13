@@ -42,10 +42,9 @@ export default function PrivacyPage() {
             body: "Site owner analytics চালু করলে (Google Analytics বা Plausible) শুধু page view-এর মতো সাধারণ পরিসংখ্যান দেখা হয়। আপনার paste করা line, token বা code কখনো analytics-এ যায় না।",
           },
           {
-            heading: "অন্যান্য tool (Temp Mail, Gmail Checker)",
+            heading: "অন্যান্য tool (Temp Mail)",
             bullets: [
               "Temp Mail: mailbox একটি তৃতীয় পক্ষের disposable mail service সরবরাহ করে — ওই address-এ আসা mail তাদের server দিয়ে যায় এবং প্রায় ১ ঘণ্টা পর মুছে যায়। গুরুত্বপূর্ণ account-এর জন্য ব্যবহার করবেন না। আমাদের server mail সংরক্ষণ করে না।",
-              "Gmail Checker: email গুলো শুধু ওই একটা check-এর জন্য server-এ যায় (format ও domain-এর mail server যাচাই), তারপর ফেলে দেওয়া হয় — আমরা সংরক্ষণ বা log করি না। Gmail-এর live/verify/disabled status জানতে Gmail address গুলো তৃতীয় পক্ষের checking service-এ পাঠানো হয়।",
             ],
           },
           {
@@ -89,10 +88,9 @@ export default function PrivacyPage() {
             body: "If the site owner enables analytics (Google Analytics or Plausible), only general statistics like page views are measured. Your pasted lines, tokens and codes never go to analytics.",
           },
           {
-            heading: "Other tools (Temp Mail, Gmail Checker)",
+            heading: "Other tools (Temp Mail)",
             bullets: [
               "Temp Mail: the mailbox is provided by a third-party disposable mail service — mail to that address passes through their servers and is deleted after about 1 hour. Do not use it for important accounts. Our server does not store the mail.",
-              "Gmail Checker: emails reach our server only for that one check (format and domain mail-server lookup), then are discarded — we never store or log them. To determine Gmail live/verify/disabled status, Gmail addresses are sent to a third-party checking service.",
             ],
           },
           {
