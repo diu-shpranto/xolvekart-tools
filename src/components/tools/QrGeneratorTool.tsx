@@ -69,7 +69,7 @@ const COPY = {
 function Inner({ lang }: { lang: Lang }) {
   const c = COPY[lang];
   const t = STRINGS[lang];
-  const [input, setInput] = useState("https://xolvemail.vercel.app");
+  const [input, setInput] = useState("https://codebyxolve.netlify.app");
   const [size, setSize] = useState<number>(512);
   const [ec, setEc] = useState<EcLevel>("M");
   const [dataUrl, setDataUrl] = useState("");
