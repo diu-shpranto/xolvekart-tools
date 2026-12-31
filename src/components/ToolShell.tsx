@@ -212,10 +212,11 @@ export default function ToolShell({
           </a></span>
         </p>
         <p
+          suppressHydrationWarning
           className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed"
           style={{ color: "var(--xm-muted)" }}
         >
-          © {new Date().getFullYear()} CodeByXolve · {t.footerNote}
+          © {new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: "Asia/Dhaka" }).format(new Date())} CodeByXolve · {t.footerNote}
         </p>
       </footer>
 

@@ -780,8 +780,8 @@ export default function Dashboard({ turnstileSiteKey }: { turnstileSiteKey?: str
             XolveKart
           </a></span>
         </p>
-        <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed" style={{ color: "var(--xm-muted)" }}>
-          © {new Date().getFullYear()} CodeByXolve · {t.footerNote}
+        <p suppressHydrationWarning className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed" style={{ color: "var(--xm-muted)" }}>
+          © {new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: "Asia/Dhaka" }).format(new Date())} CodeByXolve · {t.footerNote}
         </p>
       </footer>
 

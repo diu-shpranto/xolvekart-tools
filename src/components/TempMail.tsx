@@ -418,8 +418,8 @@ export default function TempMail() {
             XolveKart
           </a></span>
         </p>
-        <p className="mx-auto max-w-md text-xs leading-relaxed" style={{ color: "var(--xm-muted)" }}>
-          © {new Date().getFullYear()} CodeByXolve · {s.footerNote}
+        <p suppressHydrationWarning className="mx-auto max-w-md text-xs leading-relaxed" style={{ color: "var(--xm-muted)" }}>
+          © {new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: "Asia/Dhaka" }).format(new Date())} CodeByXolve · {s.footerNote}
         </p>
       </footer>
       <MobileBottomNav current="/temp-mail" lang={lang} />
